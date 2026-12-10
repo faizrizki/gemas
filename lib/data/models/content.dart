@@ -125,6 +125,33 @@ class Order {
   final Map<String, int> items; // productId -> qty
   final int shipping;
   final OrderStatus status;
+
+  Order withStatus(OrderStatus status) => Order(
+    id: id,
+    date: date,
+    address: address,
+    items: items,
+    shipping: shipping,
+    status: status,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'date': date.toIso8601String(),
+    'address': address,
+    'items': items,
+    'shipping': shipping,
+    'status': status.name,
+  };
+
+  factory Order.fromJson(Map<String, dynamic> j) => Order(
+    id: j['id'] as String,
+    date: DateTime.parse(j['date'] as String),
+    address: j['address'] as String,
+    items: Map<String, int>.from(j['items'] as Map),
+    shipping: j['shipping'] as int,
+    status: OrderStatus.values.byName(j['status'] as String),
+  );
 }
 
 enum ChatRole { user, assistant }

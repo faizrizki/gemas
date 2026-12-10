@@ -7,6 +7,7 @@ Berlaku untuk versi uji coba. Terakhir diubah 10 Desember 2026.
 - Berat, tinggi, lingkar kepala, dan tanggal pengukuran
 - Catatan imunisasi
 - Artikel atau resep yang disimpan, dan pengaturan aplikasi
+- Isi keranjang, serta nama dan alamat yang diisi di Belanja (simulasi, tidak ada pesanan yang dikirim)
 
 Data anak diisi oleh orang tua atau wali.
 

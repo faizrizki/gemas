@@ -23,7 +23,8 @@ import 'features/services/places.dart';
 import 'features/services/services_screen.dart';
 import 'features/settings/privacy_screen.dart';
 import 'features/settings/settings_screen.dart';
-import 'features/shell/coming_soon.dart';
+import 'features/shop/checkout_screens.dart';
+import 'features/shop/shop_screen.dart';
 import 'features/shell/demo_frame.dart';
 import 'features/shell/main_shell.dart';
 
@@ -44,7 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch('/home', const HomeScreen()),
           branch('/layanan', const ServicesScreen()),
           branch('/edukasi', const EducationScreen()),
-          branch('/belanja', const ComingSoonScreen(title: 'Belanja')),
+          branch('/belanja', const ShopScreen()),
         ],
       ),
       GoRoute(
@@ -74,6 +75,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/dokter/:id',
         builder: (_, s) => DoctorDetailScreen(id: s.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/produk/:id',
+        builder: (_, s) => ProductScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/keranjang', builder: (_, _) => const CartScreen()),
+      GoRoute(
+        path: '/checkout',
+        builder: (_, s) =>
+            CheckoutScreen(buyNowId: s.uri.queryParameters['beli']),
+      ),
+      GoRoute(path: '/pesanan', builder: (_, _) => const OrdersScreen()),
       GoRoute(path: '/anak/baru', builder: (_, _) => const ChildFormScreen()),
       GoRoute(
         path: '/anak/:id',

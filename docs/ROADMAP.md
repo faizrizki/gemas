@@ -23,10 +23,13 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 - Logo vektor, cadangan dan pulihkan data, kebijakan privasi
 - Panduan orang tua: `docs/UJI_COBA.md`
 
+## Selesai (Belanja, simulasi)
+- Katalog, detail, keranjang, checkout, riwayat pesanan dengan produk rekaan
+
 ## Berikutnya
 1. **AR dan ChatBot**
 2. **Akun (ditunda):** Supabase (daftar, masuk, sinkronisasi, RLS); akun wajib
-3. **Belanja**, video asli, peta, tombol bagikan
+3. **Belanja sungguhan** (mitra, pembayaran, server), video asli, peta, tombol bagikan
 
 ## Wajib sebelum rilis publik
 - [ ] Verifikasi jadwal imunisasi ke dokumen asli IDAI 2024 dan Kemenkes
