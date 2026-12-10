@@ -129,6 +129,37 @@ void main() {
     expect(list.single['id'], 'm1');
   });
 
+  testWidgets('tinggi yang tidak wajar untuk usia minta diperiksa', (
+    tester,
+  ) async {
+    smallPhone(tester);
+    final prefs = await pumpApp(tester, oneChild);
+    await go(tester, '/anak/c1/ukur');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Berat Badan (kg)'),
+      '6',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tinggi/Panjang (cm)'),
+      '100',
+    );
+    int saved() =>
+        (savedChild(prefs.getString('children')!)['measurements'] as List)
+            .length;
+    final before = saved();
+
+    await tapVisible(tester, find.text('Simpan'));
+    expect(find.text('Periksa tinggi badan'), findsOneWidget);
+    await tester.tap(find.text('Periksa lagi'));
+    await tester.pumpAndSettle();
+    expect(saved(), before);
+
+    await tapVisible(tester, find.text('Simpan'));
+    await tester.tap(find.text('Sudah benar'));
+    await tester.pumpAndSettle();
+    expect(saved(), before + 1);
+  });
+
   testWidgets('konfirmasi imunisasi satu, banyak, dan batalkan', (
     tester,
   ) async {

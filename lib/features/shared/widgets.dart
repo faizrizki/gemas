@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
+import '../../data/logic/who_standards.dart';
 import '../../data/models/child.dart';
 import '../../data/models/content.dart';
 
@@ -485,4 +486,40 @@ class TextWithAction extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Meminta orang tua memeriksa tinggi yang tidak wajar untuk usianya sebelum
+/// disimpan. Mengembalikan true bila boleh lanjut menyimpan.
+Future<bool> confirmHeight(
+  BuildContext context,
+  Child child,
+  Measurement m,
+) async {
+  final usual = WhoStandards.unusualHeight(child, m);
+  if (usual == null) return true;
+  final gender = child.gender == Gender.male ? 'laki-laki' : 'perempuan';
+  final age = formatAge(child.ageMonths(m.date));
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Periksa tinggi badan'),
+      content: Text(
+        'Tinggi ${formatNumber(m.heightCm)} cm sangat jauh dari kebanyakan '
+        'anak $gender usia $age (umumnya ${usual.low.round()}–'
+        '${usual.high.round()} cm). Periksa lagi angka tinggi dan tanggal '
+        'lahirnya.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Periksa lagi'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Sudah benar'),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
 }

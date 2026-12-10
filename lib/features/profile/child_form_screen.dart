@@ -141,6 +141,11 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         ?measurement,
       ],
     );
+    if (measurement != null &&
+        !await confirmHeight(context, child, measurement)) {
+      _saving = false;
+      return;
+    }
     await ref.read(appStoreProvider.notifier).saveChild(child);
     if (mounted) context.pop();
   }
