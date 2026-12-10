@@ -4,6 +4,8 @@ Aplikasi Android untuk membantu orang tua memantau tumbuh kembang anak: mencatat
 
 ## [⬇️ Unduh APK](https://github.com/faizrizki/gemas/releases/latest/download/gemas.apk)
 
+**[Coba demo web](https://faizrizki.github.io/gemas/)** tanpa memasang apa pun. Demo berisi data contoh; pengingat notifikasi dan cadangan file hanya ada di aplikasi Android.
+
 Android 8.0 ke atas · sekitar 56 MB · [semua rilis](https://github.com/faizrizki/gemas/releases)
 
 > [!WARNING]
