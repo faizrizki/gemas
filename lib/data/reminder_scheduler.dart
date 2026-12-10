@@ -105,7 +105,7 @@ class LocalReminderScheduler extends ReminderScheduler {
               body: r.body,
               scheduledDate: tz.TZDateTime.from(r.when, tz.UTC),
               notificationDetails: _details,
-              // Tidak perlu izin alarm presisi; bisa meleset beberapa menit.
+              // Tidak perlu izin alarm presisi; bisa mundur sampai sekitar 1 jam.
               androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
               payload: r.childId,
             );

@@ -64,7 +64,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           SwitchListTile(
             title: const Text('Pengingat Imunisasi'),
             subtitle: const Text(
-              '7 hari dan 1 hari sebelum jadwal, sekitar pukul 09.00',
+              '7 hari dan 1 hari sebelum jadwal, antara pukul 09.00 dan 10.00',
             ),
             value: state.reminders,
             onChanged: _toggle,
