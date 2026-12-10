@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/app_store.dart';
 import '../../data/models/child.dart';
 
 /// Warna status yang tetap terbaca di mode terang dan gelap.
@@ -67,6 +69,44 @@ class ChildSelector extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Penanda bahwa isi halaman masih data contoh.
+class SampleNotice extends StatelessWidget {
+  const SampleNotice(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.info_outline, size: 18),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      ],
+    ),
+  );
+}
+
+class BookmarkButton extends ConsumerWidget {
+  const BookmarkButton({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saved = ref.watch(
+      appStoreProvider.select((s) => s.bookmarks.contains(id)),
+    );
+    return IconButton(
+      tooltip: saved ? 'Hapus dari simpanan' : 'Simpan',
+      icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
+      onPressed: () => ref.read(appStoreProvider.notifier).toggleBookmark(id),
     );
   }
 }

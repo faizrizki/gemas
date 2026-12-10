@@ -15,10 +15,14 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 ## Selesai (notifikasi)
 - Pengingat imunisasi H-7 dan H-1 di HP, mati secara bawaan
 
+## Selesai (Edukasi dan Layanan, memakai data contoh)
+- Cari (teks dan suara), artikel, resep, pembaca suara, simpanan
+- Layanan, posyandu, dokter
+
 ## Berikutnya
-1. **Akun:** Supabase (daftar, masuk, sinkronisasi, RLS)
-2. **AR dan ChatBot**
-3. **Konten dan layanan:** artikel, video, resep, posyandu, dokter, belanja
+1. **AR dan ChatBot**
+2. **Akun (ditunda):** Supabase (daftar, masuk, sinkronisasi, RLS); akun wajib
+3. **Belanja**, video asli, peta, tombol bagikan
 
 ## Wajib sebelum rilis publik
 - [ ] Verifikasi jadwal imunisasi ke dokumen asli IDAI 2024 dan Kemenkes

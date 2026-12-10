@@ -9,6 +9,7 @@ import '../../data/app_store.dart';
 import '../../data/logic/immunization.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/child.dart';
+import '../education/education_screen.dart';
 import '../shell/coming_soon.dart';
 
 const _services = [
@@ -95,8 +96,7 @@ class HomeScreen extends ConsumerWidget {
                           leading: const Icon(Icons.article_outlined),
                           title: Text(a.title),
                           subtitle: Text(a.date),
-                          onTap: () =>
-                              showComingSoon(context, 'Halaman artikel'),
+                          onTap: () => context.push('/artikel/${a.id}'),
                         ),
                       ),
                     ),
@@ -321,7 +321,7 @@ class _ImmunizationBanner extends StatelessWidget {
   }
 }
 
-class _ServiceGrid extends StatelessWidget {
+class _ServiceGrid extends ConsumerWidget {
   const _ServiceGrid({required this.childId});
 
   /// Anak yang dibuka pertama pada layanan per anak (null: belum ada anak).
@@ -332,9 +332,21 @@ class _ServiceGrid extends StatelessWidget {
     'Grafik Pertumbuhan': 'grafik',
   };
 
-  void _open(BuildContext context, String label) {
+  void _open(BuildContext context, WidgetRef ref, String label) {
     final route = _routes[label];
-    if (route == null) {
+    final tab = switch (label) {
+      'Video' => EducationTab.video,
+      'Resep MPASI' => EducationTab.resep,
+      _ => null,
+    };
+    if (tab != null) {
+      ref.read(educationTabProvider.notifier).select(tab);
+      context.go('/edukasi');
+    } else if (label == 'Posyandu Terdekat') {
+      context.push('/posyandu');
+    } else if (label == 'Dokter') {
+      context.go('/layanan');
+    } else if (route == null) {
       showComingSoon(context, label);
     } else {
       context.push(childId == null ? '/anak/baru' : '/anak/$childId/$route');
@@ -342,7 +354,7 @@ class _ServiceGrid extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
     return LayoutBuilder(
@@ -357,7 +369,7 @@ class _ServiceGrid extends StatelessWidget {
                 width: width,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => _open(context, label),
+                  onTap: () => _open(context, ref, label),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Column(

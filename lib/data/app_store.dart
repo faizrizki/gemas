@@ -17,10 +17,14 @@ class AppState {
     this.darkMode = false,
     this.largeFont = false,
     this.reminders = false,
+    this.bookmarks = const {},
   });
 
   final List<Child> children;
   final bool onboarded, darkMode, largeFont, reminders;
+
+  /// id artikel, resep, atau video yang disimpan.
+  final Set<String> bookmarks;
 
   AppState copyWith({
     List<Child>? children,
@@ -28,12 +32,14 @@ class AppState {
     bool? darkMode,
     bool? largeFont,
     bool? reminders,
+    Set<String>? bookmarks,
   }) => AppState(
     children: children ?? this.children,
     onboarded: onboarded ?? this.onboarded,
     darkMode: darkMode ?? this.darkMode,
     largeFont: largeFont ?? this.largeFont,
     reminders: reminders ?? this.reminders,
+    bookmarks: bookmarks ?? this.bookmarks,
   );
 
   Child? childById(String id) {
@@ -51,6 +57,7 @@ class AppStore extends Notifier<AppState> {
   static const _dark = 'darkMode';
   static const _large = 'largeFont';
   static const _reminders = 'reminders';
+  static const _bookmarks = 'bookmarks';
 
   SharedPreferences get _prefs => ref.read(prefsProvider);
 
@@ -68,6 +75,7 @@ class AppStore extends Notifier<AppState> {
       darkMode: p.getBool(_dark) ?? false,
       largeFont: p.getBool(_large) ?? false,
       reminders: p.getBool(_reminders) ?? false,
+      bookmarks: {...?p.getStringList(_bookmarks)},
     );
   }
 
@@ -154,6 +162,13 @@ class AppStore extends Notifier<AppState> {
   Future<void> setReminders(bool value) async {
     state = state.copyWith(reminders: value);
     await _prefs.setBool(_reminders, value);
+  }
+
+  Future<void> toggleBookmark(String id) async {
+    final next = {...state.bookmarks};
+    if (!next.remove(id)) next.add(id);
+    state = state.copyWith(bookmarks: next);
+    await _prefs.setStringList(_bookmarks, next.toList());
   }
 
   Future<void> clearAll() async {

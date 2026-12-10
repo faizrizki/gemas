@@ -1,8 +1,7 @@
 import '../models/content.dart';
 
-/// Data contoh untuk pengembangan. Pada rilis, semua daftar ini dibaca dari
-/// tabel Supabase (posyandu, doctors, articles, videos, mpasi_recipes,
-/// products) lewat repository; lihat supabase/migrations.
+/// Data contoh untuk pengembangan. Nama tempat dan dokter bersifat rekaan.
+/// Sebelum rilis harus diganti data asli yang berizin.
 
 const posyanduList = <Posyandu>[
   Posyandu(
@@ -89,33 +88,34 @@ const doctorList = <Doctor>[
   ),
 ];
 
+/// Tulisan contoh buatan sendiri; belum ditinjau tenaga kesehatan.
 const articleList = <Article>[
   Article(
     id: 'a1',
-    title: 'Manfaat Konsumsi Suplemen yang Perlu diketahui',
-    author: 'dr. Allert Benedicto Ieuan Noya',
-    date: '11 Januari 2022',
+    title: 'Suplemen untuk Anak: Kapan Diperlukan?',
+    author: 'Tim Gemas (contoh)',
+    date: '11 Januari 2024',
     body: [
-      'Anda dapat mempertimbangkan konsumsi suplemen untuk menunjang kesehatan. Suplemen dapat membantu Anda memastikan telah terpenuhinya kebutuhan tubuh akan nutrien-nutrien penting yang diperlukan agar tubuh dapat berfungsi dengan baik.',
-      'Yang perlu diingat, suplemen bukan ditujukan sebagai pengganti obat-obatan atau prosedur medis lain dalam mengobati maupun mencegah suatu penyakit. Suplemen juga bukan pengganti makanan sepenuhnya. Anda tetap perlu mengonsumsi berbagai macam makanan sehat untuk memenuhi kebutuhan Anda sehari-hari. Artinya, suplemen tampil untuk melengkapi atau menambah asupan makan Anda.',
-      'Lebih Jauh Mengenai Suplemen',
-      'Suplemen dapat merupakan produk-produk yang mengandung satu atau lebih nutrien vitamin, mineral, asam amino, atau bahan lain yang dapat menunjang kesehatan.',
+      'Makanan yang beragam adalah sumber gizi utama anak. Suplemen hanya melengkapi, bukan pengganti makanan.',
+      'Sebagian anak memang membutuhkan tambahan tertentu, misalnya zat besi atau vitamin A sesuai program posyandu.',
+      'Sebelum memberikan suplemen apa pun, tanyakan dulu ke dokter atau petugas kesehatan, termasuk takarannya.',
     ],
   ),
   Article(
     id: 'a2',
-    title: 'Cara Penggunaan Stadiometer Analog untuk Mengukur Tinggi Anak',
-    author: 'Tim Gemas',
+    title: 'Cara Mengukur Tinggi Anak dengan Stadiometer',
+    author: 'Tim Gemas (contoh)',
     date: '3 Februari 2024',
     body: [
-      'Stadiometer adalah alat ukur tinggi badan yang akurat. Pastikan anak berdiri tegak tanpa alas kaki, tumit, bokong, dan bahu menempel pada papan.',
-      'Gunakan tanda ukur yang ditekan perlahan ke kepala anak, lalu baca angka pada skala dengan mata sejajar.',
+      'Anak yang sudah bisa berdiri diukur tanpa alas kaki. Tumit, bokong, dan bahu menempel pada papan.',
+      'Turunkan penunjuk perlahan sampai menyentuh puncak kepala, lalu baca angkanya dengan mata sejajar.',
+      'Anak di bawah 2 tahun diukur telentang dengan alat pengukur panjang badan.',
     ],
   ),
   Article(
     id: 'a3',
     title: 'Mengenal Stunting dan Cara Mencegahnya Sejak Dini',
-    author: 'Tim Gemas',
+    author: 'Tim Gemas (contoh)',
     date: '20 Februari 2024',
     body: [
       'Stunting adalah kondisi gagal tumbuh pada anak akibat kekurangan gizi kronis, terutama dalam 1.000 hari pertama kehidupan.',
@@ -264,6 +264,6 @@ const faqList = <(String, String)>[
   ),
   (
     'Siapa yang bisa melihat data anak saya?',
-    'Pada versi ini data hanya disimpan di HP Anda dan tidak dikirim ke server. Menghapus aplikasi ikut menghapus datanya.',
+    'Pada versi ini data anak hanya disimpan di HP Anda dan tidak dikirim ke server. Menghapus aplikasi ikut menghapus datanya. Pencarian suara memakai layanan pengenal suara di HP Anda, yang bisa memproses rekaman secara online.',
   ),
 ];

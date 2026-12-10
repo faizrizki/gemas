@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'data/app_store.dart';
 import 'data/reminder_scheduler.dart';
+import 'data/voice.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,7 @@ Future<void> main() async {
       overrides: [
         prefsProvider.overrideWithValue(prefs),
         reminderSchedulerProvider.overrideWithValue(scheduler),
+        voiceProvider.overrideWithValue(DeviceVoice()),
       ],
       child: const GemasApp(),
     ),

@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/mock/mock_data.dart';
+import '../../data/voice.dart';
+import '../shared/widgets.dart';
+
+class ArticleScreen extends StatelessWidget {
+  const ArticleScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = articleList.where((e) => e.id == id).firstOrNull;
+    if (a == null) return const NotFoundScreen();
+    return _Reader(
+      appBarTitle: 'Artikel',
+      id: a.id,
+      spoken: [a.title, ...a.body],
+      children: [
+        Text(a.title, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text('Diterbitkan pada ${a.date}\nDitulis oleh ${a.author}'),
+        const SizedBox(height: 16),
+        for (final p in a.body)
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(p)),
+        const SampleNotice(
+          'Artikel contoh, belum ditinjau tenaga kesehatan. Konsultasikan '
+          'kondisi anak Anda ke dokter atau posyandu.',
+        ),
+      ],
+    );
+  }
+}
+
+class RecipeScreen extends StatelessWidget {
+  const RecipeScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = recipeList.where((e) => e.id == id).firstOrNull;
+    if (r == null) return const NotFoundScreen();
+    final theme = Theme.of(context);
+    final steps = [for (final (i, s) in r.steps.indexed) '${i + 1}. $s'];
+
+    return _Reader(
+      appBarTitle: 'Resep MPASI',
+      id: r.id,
+      spoken: [r.title, r.summary, 'Bahan', ...r.ingredients, ...steps],
+      children: [
+        Text(r.title, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text('${r.minutes} menit • Mulai usia ${r.minAgeMonths} bulan'),
+        const SizedBox(height: 8),
+        Text(r.summary),
+        const SizedBox(height: 16),
+        Text('Bahan', style: theme.textTheme.titleMedium),
+        for (final i in r.ingredients) Text('• $i'),
+        const SizedBox(height: 16),
+        Text('Cara membuat', style: theme.textTheme.titleMedium),
+        for (final s in steps)
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(s)),
+        const SampleNotice(
+          'Resep contoh, belum ditinjau ahli gizi. Perhatikan alergi dan '
+          'kesiapan makan anak.',
+        ),
+      ],
+    );
+  }
+}
+
+class NotFoundScreen extends StatelessWidget {
+  const NotFoundScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: const Center(child: Text('Konten tidak ditemukan.')),
+  );
+}
+
+/// Halaman baca dengan tombol simpan dan pembaca suara.
+class _Reader extends ConsumerStatefulWidget {
+  const _Reader({
+    required this.appBarTitle,
+    required this.id,
+    required this.spoken,
+    required this.children,
+  });
+  final String appBarTitle, id;
+  final List<String> spoken;
+  final List<Widget> children;
+
+  @override
+  ConsumerState<_Reader> createState() => _ReaderState();
+}
+
+class _ReaderState extends ConsumerState<_Reader> {
+  late final Voice _voice = ref.read(voiceProvider);
+  var _speaking = false;
+
+  @override
+  void dispose() {
+    if (_speaking) _voice.stop();
+    super.dispose();
+  }
+
+  Future<void> _toggle() async {
+    if (_speaking) {
+      setState(() => _speaking = false);
+      return _voice.stop();
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _speaking = true);
+    final ok = await _voice.speak(widget.spoken);
+    if (!mounted) return;
+    setState(() => _speaking = false);
+    if (!ok) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Suara bahasa Indonesia belum tersedia di HP ini. Pasang lewat '
+            'Setelan HP > Text-to-speech.',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(widget.appBarTitle),
+      actions: [
+        BookmarkButton(id: widget.id),
+        IconButton(
+          tooltip: _speaking ? 'Hentikan suara' : 'Bacakan',
+          icon: Icon(_speaking ? Icons.stop : Icons.volume_up_outlined),
+          onPressed: _toggle,
+        ),
+      ],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(20),
+      children: widget.children,
+    ),
+  );
+}

@@ -10,10 +10,14 @@ import 'features/growth/growth_screen.dart';
 import 'features/growth/measurement_form_screen.dart';
 import 'features/immunization/immunization_screen.dart';
 import 'features/notifications/notifications_screen.dart';
+import 'features/education/content_screens.dart';
+import 'features/education/education_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/child_detail_screen.dart';
 import 'features/profile/child_form_screen.dart';
+import 'features/services/places.dart';
+import 'features/services/services_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/coming_soon.dart';
 import 'features/shell/main_shell.dart';
@@ -33,14 +37,37 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _, shell) => MainShell(shell: shell),
         branches: [
           branch('/home', const HomeScreen()),
-          branch('/layanan', const ComingSoonScreen(title: 'Layanan')),
-          branch('/edukasi', const ComingSoonScreen(title: 'Edukasi')),
+          branch('/layanan', const ServicesScreen()),
+          branch('/edukasi', const EducationScreen()),
           branch('/belanja', const ComingSoonScreen(title: 'Belanja')),
         ],
       ),
       GoRoute(
         path: '/notifikasi',
         builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/artikel/:id',
+        builder: (_, s) => ArticleScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/resep/:id',
+        builder: (_, s) => RecipeScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/posyandu',
+        builder: (_, _) => const PosyanduListScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, s) =>
+                PosyanduDetailScreen(id: s.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/dokter/:id',
+        builder: (_, s) => DoctorDetailScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/anak/baru', builder: (_, _) => const ChildFormScreen()),
       GoRoute(
