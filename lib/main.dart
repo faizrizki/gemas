@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'data/app_store.dart';
 import 'data/backup_files.dart';
+import 'data/demo.dart';
 import 'data/reminder_scheduler.dart';
 import 'data/voice.dart';
 
@@ -27,12 +28,20 @@ Future<void> main() async {
     }
   });
 
-  // Gagal menyiapkan notifikasi tidak boleh menghalangi aplikasi dibuka.
-  final scheduler = LocalReminderScheduler();
-  try {
-    await scheduler.init();
-  } catch (e, s) {
-    FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s));
+  // Versi web adalah demo portofolio: berisi data contoh, tanpa fitur HP.
+  const demo = kIsWeb;
+  var scheduler = ReminderScheduler();
+  if (demo) {
+    await seedDemoData(prefs, DateTime.now());
+  } else {
+    // Gagal menyiapkan notifikasi tidak boleh menghalangi aplikasi dibuka.
+    final local = LocalReminderScheduler();
+    try {
+      await local.init();
+    } catch (e, s) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s));
+    }
+    scheduler = local;
   }
 
   runApp(
@@ -42,6 +51,7 @@ Future<void> main() async {
         reminderSchedulerProvider.overrideWithValue(scheduler),
         voiceProvider.overrideWithValue(DeviceVoice()),
         backupFilesProvider.overrideWithValue(DeviceBackupFiles()),
+        demoProvider.overrideWithValue(demo),
       ],
       child: const GemasApp(),
     ),

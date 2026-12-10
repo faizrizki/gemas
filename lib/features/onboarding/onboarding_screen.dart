@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
+import '../../data/demo.dart';
 
 const _pages = [
   (
@@ -54,6 +55,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final onBlue = _page == 0;
     final accent = onBlue ? Colors.white : scheme.primary;
     final last = _page == _pages.length - 1;
+    // Demo sudah berisi data contoh, jadi langsung ke Beranda.
+    final demo = ref.watch(demoProvider);
 
     return Scaffold(
       backgroundColor: onBlue ? AppColors.primary : null,
@@ -129,14 +132,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           )
                         : null,
                     onPressed: last
-                        ? () => _finish(addChild: true)
+                        ? () => _finish(addChild: !demo)
                         : () => _controller.nextPage(
                             duration: const Duration(milliseconds: 250),
                             curve: Curves.easeOut,
                           ),
-                    child: Text(last ? 'Tambah Data Anak' : 'Selanjutnya'),
+                    child: Text(
+                      !last
+                          ? 'Selanjutnya'
+                          : demo
+                          ? 'Lihat Demo'
+                          : 'Tambah Data Anak',
+                    ),
                   ),
-                  if (last) ...[
+                  if (last && !demo) ...[
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: () => _finish(addChild: false),

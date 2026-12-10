@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/app_store.dart';
+import 'data/demo.dart';
 import 'data/reminder_scheduler.dart';
 import 'features/growth/growth_screen.dart';
 import 'features/growth/measurement_form_screen.dart';
@@ -21,6 +24,7 @@ import 'features/services/services_screen.dart';
 import 'features/settings/privacy_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/coming_soon.dart';
+import 'features/shell/demo_frame.dart';
 import 'features/shell/main_shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -144,6 +148,8 @@ class _GemasAppState extends ConsumerState<GemasApp> {
     final dark = ref.watch(appStoreProvider.select((s) => s.darkMode));
     final large = ref.watch(appStoreProvider.select((s) => s.largeFont));
 
+    final demo = ref.watch(demoProvider);
+
     return MaterialApp.router(
       title: 'Gemas',
       debugShowCheckedModeBanner: false,
@@ -152,17 +158,26 @@ class _GemasAppState extends ConsumerState<GemasApp> {
       supportedLocales: const [Locale('id')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
+      // Di komputer, deretan horizontal juga bisa digeser dengan mouse.
+      scrollBehavior: demo
+          ? const MaterialScrollBehavior().copyWith(
+              dragDevices: PointerDeviceKind.values.toSet(),
+            )
+          : null,
       builder: (context, child) {
-        if (!large) return child!;
-        // "Font Lebih Besar": +4 pt pada teks isi, di atas pengaturan sistem.
-        final mq = MediaQuery.of(context);
-        final system = mq.textScaler.scale(14) / 14;
-        return MediaQuery(
-          data: mq.copyWith(
-            textScaler: TextScaler.linear(system * (14 + 4) / 14),
-          ),
-          child: child!,
-        );
+        var app = child!;
+        if (large) {
+          // "Font Lebih Besar": +4 pt pada teks isi, di atas pengaturan sistem.
+          final mq = MediaQuery.of(context);
+          final system = mq.textScaler.scale(14) / 14;
+          app = MediaQuery(
+            data: mq.copyWith(
+              textScaler: TextScaler.linear(system * (14 + 4) / 14),
+            ),
+            child: app,
+          );
+        }
+        return demo ? DemoFrame(child: app) : app;
       },
     );
   }

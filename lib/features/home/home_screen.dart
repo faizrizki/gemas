@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
+import '../../data/demo.dart';
 import '../../data/logic/immunization.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/child.dart';
@@ -112,12 +113,12 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({required this.children});
   final List<Child> children;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       color: dark ? const Color(0xFF223A75) : AppColors.primary,
@@ -157,12 +158,13 @@ class _Header extends StatelessWidget {
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => context.push('/pengaturan'),
               ),
-              IconButton(
-                tooltip: 'Notifikasi',
-                color: Colors.white,
-                icon: const Icon(Icons.notifications_outlined),
-                onPressed: () => context.push('/notifikasi'),
-              ),
+              if (!ref.watch(demoProvider))
+                IconButton(
+                  tooltip: 'Notifikasi',
+                  color: Colors.white,
+                  icon: const Icon(Icons.notifications_outlined),
+                  onPressed: () => context.push('/notifikasi'),
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -409,22 +411,24 @@ class _ServiceGrid extends ConsumerWidget {
 }
 
 /// Selama uji coba, selalu tampil agar tidak dijadikan dasar keputusan medis.
-class _TrialNotice extends StatelessWidget {
+class _TrialNotice extends ConsumerWidget {
   const _TrialNotice();
 
   @override
-  Widget build(BuildContext context) => const Card(
+  Widget build(BuildContext context, WidgetRef ref) => Card(
     child: Padding(
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.science_outlined, size: 20),
-          SizedBox(width: 8),
+          const Icon(Icons.science_outlined, size: 20),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Versi uji coba. Jadwal imunisasi dan isi artikel belum ditinjau '
-              'tenaga kesehatan.',
+              ref.watch(demoProvider)
+                  ? 'Demo portofolio dengan data contoh. Bukan alat medis.'
+                  : 'Versi uji coba. Jadwal imunisasi dan isi artikel belum '
+                        'ditinjau tenaga kesehatan.',
             ),
           ),
         ],

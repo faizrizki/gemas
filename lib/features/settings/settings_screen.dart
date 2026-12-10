@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_store.dart';
+import '../../data/demo.dart';
 import '../../data/mock/mock_data.dart';
 import 'backup_tiles.dart';
 
@@ -40,6 +41,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appStoreProvider);
     final store = ref.read(appStoreProvider.notifier);
+    final demo = ref.watch(demoProvider);
     final heading = Theme.of(
       context,
     ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600);
@@ -65,21 +67,24 @@ class SettingsScreen extends ConsumerWidget {
             value: state.largeFont,
             onChanged: store.setLargeFont,
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text('Data', style: heading),
-          ),
-          const BackupTiles(),
+          if (!demo) ...[
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('Data', style: heading),
+            ),
+            const BackupTiles(),
+          ],
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text('Lainnya', style: heading),
           ),
-          ListTile(
-            leading: const Icon(Icons.notifications_outlined),
-            title: const Text('Pengingat Imunisasi'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/notifikasi'),
-          ),
+          if (!demo)
+            ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: const Text('Pengingat Imunisasi'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/notifikasi'),
+            ),
           ListTile(
             leading: const Icon(Icons.help_outline),
             title: const Text('Soal Sering Ditanya'),
@@ -175,6 +180,11 @@ class AboutScreen extends StatelessWidget {
           TextButton(
             onPressed: () => context.push('/pengaturan/privasi'),
             child: const Text('Baca Kebijakan Privasi'),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Desain dan logo: tim OryzaSativa, Universitas Telkom '
+            '(INVENTION 2024).',
           ),
           const SizedBox(height: 24),
           OutlinedButton(
