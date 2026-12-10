@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/voice.dart';
 import '../shared/widgets.dart';
+
+const _titleStyle = TextStyle(fontSize: 18, fontWeight: FontWeight.w600);
 
 class ArticleScreen extends StatelessWidget {
   const ArticleScreen({super.key, required this.id});
@@ -17,15 +20,19 @@ class ArticleScreen extends StatelessWidget {
       appBarTitle: 'Artikel',
       id: a.id,
       spoken: [a.title, ...a.body],
-      children: [
+      header: [
         if (a.image case final image?) ...[
-          ContentImage(image, height: 200),
-          const SizedBox(height: 16),
+          ContentImage(image, height: 180, radius: 8),
+          const SizedBox(height: 12),
         ],
-        Text(a.title, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 4),
-        Text('Diterbitkan pada ${a.date}\nDitulis oleh ${a.author}'),
-        const SizedBox(height: 16),
+        Text(a.title, style: _titleStyle),
+        const SizedBox(height: 8),
+        Text(
+          'Terakhir diperbarui: ${a.date}\nDitulis oleh: ${a.author}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+      children: [
         for (final p in a.body)
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(p)),
         const SampleNotice(
@@ -49,24 +56,29 @@ class RecipeScreen extends StatelessWidget {
     final steps = [for (final (i, s) in r.steps.indexed) '${i + 1}. $s'];
 
     return _Reader(
-      appBarTitle: 'Resep MPASI',
+      appBarTitle: 'MPASI',
       id: r.id,
       spoken: [r.title, r.summary, 'Bahan', ...r.ingredients, ...steps],
-      children: [
+      header: [
         if (r.image case final image?) ...[
-          ContentImage(image, height: 220, label: 'Foto ${r.title}'),
-          const SizedBox(height: 16),
+          ContentImage(image, height: 200, radius: 8, label: 'Foto ${r.title}'),
+          const SizedBox(height: 12),
         ],
-        Text(r.title, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 4),
-        Text('${r.minutes} menit • Mulai usia ${r.minAgeMonths} bulan'),
+        Text(r.title, style: _titleStyle),
         const SizedBox(height: 8),
+        Text(
+          'Estimasi Pembuatan: ${r.minutes} Menit\n'
+          'Umur: ${r.minAgeMonths} Bulan',
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+      children: [
         Text(r.summary),
         const SizedBox(height: 16),
-        Text('Bahan', style: theme.textTheme.titleMedium),
+        Text('Bahan - Bahan', style: theme.textTheme.titleSmall),
         for (final i in r.ingredients) Text('• $i'),
         const SizedBox(height: 16),
-        Text('Cara membuat', style: theme.textTheme.titleMedium),
+        Text('Cara Membuat', style: theme.textTheme.titleSmall),
         for (final (i, s) in steps.indexed) ...[
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(s)),
           if (i < r.stepImages.length)
@@ -107,10 +119,14 @@ class _Reader extends ConsumerStatefulWidget {
     required this.appBarTitle,
     required this.id,
     required this.spoken,
+    required this.header,
     required this.children,
   });
   final String appBarTitle, id;
   final List<String> spoken;
+
+  /// Bagian di atas baris tombol simpan dan suara.
+  final List<Widget> header;
   final List<Widget> children;
 
   @override
@@ -151,20 +167,37 @@ class _ReaderState extends ConsumerState<_Reader> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.appBarTitle),
-      actions: [
-        BookmarkButton(id: widget.id),
-        IconButton(
-          tooltip: _speaking ? 'Hentikan suara' : 'Bacakan',
-          icon: Icon(_speaking ? Icons.stop : Icons.volume_up_outlined),
-          onPressed: _toggle,
+    appBar: AppBar(title: Text(widget.appBarTitle)),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      children: [
+        ...widget.header,
+        const SizedBox(height: 8),
+        const Divider(color: AppColors.divider, height: 1),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            BookmarkButton(id: widget.id),
+            IconButton(
+              tooltip: _speaking ? 'Hentikan suara' : 'Bacakan',
+              icon: Icon(_speaking ? Icons.stop : Icons.volume_up_outlined),
+              onPressed: _toggle,
+            ),
+          ],
+        ),
+        const Divider(color: AppColors.divider, height: 1),
+        const SizedBox(height: 16),
+        // Teks isi memakai font bacaan.
+        DefaultTextStyle.merge(
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: widget.children,
+          ),
         ),
       ],
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: widget.children,
     ),
   );
 }

@@ -22,7 +22,7 @@ void main() {
     await openShop(tester);
     await tester.enterText(find.byType(TextField), 'bantal');
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.text('Tambah'));
+    await tapVisible(tester, find.text('+Tambah'));
     expect(jsonDecode(prefs.getString('cart')!), {'pr3': 1});
     // Tunggu pemberitahuan "masuk keranjang" hilang.
     await tester.pump(const Duration(seconds: 2));
@@ -72,6 +72,23 @@ void main() {
     );
     expect(order.status, OrderStatus.diterima);
     expect(order.items, {'pr3': 2});
+  });
+
+  testWidgets('kata pencarian tetap ada setelah digulir jauh', (tester) async {
+    smallPhone(tester);
+    await pumpApp(tester, oneChild);
+    await openShop(tester);
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pumpAndSettle();
+    final list = find.byType(ListView).hitTestable().first;
+    await tester.drag(list, const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    await tester.drag(list, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'a',
+    );
   });
 
   testWidgets('beli langsung tidak mengubah keranjang', (tester) async {

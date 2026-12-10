@@ -22,7 +22,12 @@ ThemeData buildTheme({required bool dark, required bool largeFont}) {
     useMaterial3: true,
     fontFamily: largeFont ? 'Atkinson Hyperlegible' : 'Poppins',
   );
-  final textTheme = base.textTheme;
+  // Desain memakai Poppins untuk judul dan Open Sans untuk teks isi.
+  TextStyle? body(TextStyle? s) =>
+      largeFont ? s : s?.copyWith(fontFamily: 'Open Sans', letterSpacing: 0);
+  final textTheme = base.textTheme.copyWith(
+    bodySmall: body(base.textTheme.bodySmall),
+  );
   final bodyColor = dark ? Colors.white : AppColors.text;
 
   return base.copyWith(
@@ -30,6 +35,9 @@ ThemeData buildTheme({required bool dark, required bool largeFont}) {
     scaffoldBackgroundColor: dark ? AppColors.darkBg : AppColors.bg,
     textTheme: textTheme.apply(bodyColor: bodyColor, displayColor: bodyColor),
     appBarTheme: AppBarTheme(
+      centerTitle: false,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.black26,
       backgroundColor: dark ? AppColors.darkSurface : Colors.white,
       foregroundColor: bodyColor,
       elevation: 0,
@@ -41,13 +49,13 @@ ThemeData buildTheme({required bool dark, required bool largeFont}) {
     ),
     cardTheme: CardThemeData(
       color: scheme.surface,
-      elevation: 0,
+      elevation: dark ? 0 : 3,
+      shadowColor: const Color(0x332396FE),
+      surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: dark ? Colors.white12 : const Color(0xFFE2E8F0),
-        ),
+        borderRadius: BorderRadius.circular(10),
+        side: dark ? const BorderSide(color: Colors.white12) : BorderSide.none,
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -68,31 +76,25 @@ ThemeData buildTheme({required bool dark, required bool largeFont}) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? Colors.white10 : const Color(0xFFF1F3F6),
+      fillColor: dark ? Colors.white10 : Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-          color: dark ? Colors.white24 : const Color(0xFFB8BFCB),
-        ),
+        borderSide: BorderSide(color: dark ? Colors.white24 : AppColors.text),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(
-          color: dark ? Colors.white24 : const Color(0xFFB8BFCB),
-        ),
+        borderSide: BorderSide(color: dark ? Colors.white24 : AppColors.text),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: primary, width: 1.5),
       ),
     ),
-    navigationBarTheme: NavigationBarThemeData(
+    dialogTheme: DialogThemeData(
       backgroundColor: dark ? AppColors.darkSurface : Colors.white,
-      indicatorColor: dark ? Colors.white12 : AppColors.primarySoft,
-      labelTextStyle: WidgetStatePropertyAll(
-        textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w500),
-      ),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
   );
 }

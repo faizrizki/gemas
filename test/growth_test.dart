@@ -189,7 +189,9 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         await tapVisible(tester, find.text('Tinggi').last);
-        await tapVisible(tester, find.text('0–60 bulan'));
+        await tapVisible(tester, find.byType(DropdownButton<int>));
+        await tester.tap(find.text('Grafik 0–60 bulan').last);
+        await tester.pumpAndSettle();
         await scrollThrough();
         await go(tester, '/anak/c1/ukur');
         await scrollThrough();

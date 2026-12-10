@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/content.dart';
@@ -18,18 +19,20 @@ const shopNotice =
 
 /// Tombol keranjang dengan jumlah barang.
 class CartButton extends ConsumerWidget {
-  const CartButton({super.key});
+  const CartButton({super.key, this.color});
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(appStoreProvider.select((s) => s.cartCount));
     return IconButton(
       tooltip: 'Keranjang, $count barang',
+      color: color,
       onPressed: () => context.push('/keranjang'),
       icon: Badge(
         isLabelVisible: count > 0,
         label: Text('$count'),
-        child: const Icon(Icons.shopping_cart_outlined),
+        child: const Icon(Icons.shopping_bag_outlined),
       ),
     );
   }
@@ -58,8 +61,9 @@ class ProductImage extends StatelessWidget {
 }
 
 class _Price extends StatelessWidget {
-  const _Price(this.product);
+  const _Price(this.product, {this.size = 14});
   final Product product;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -69,7 +73,8 @@ class _Price extends StatelessWidget {
       Text(
         formatRupiah(product.price),
         style: TextStyle(
-          fontWeight: FontWeight.w600,
+          fontSize: size,
+          fontWeight: FontWeight.w700,
           color: Theme.of(context).colorScheme.primary,
         ),
       ),
@@ -104,7 +109,14 @@ class ShopScreen extends ConsumerStatefulWidget {
 
 class _ShopScreenState extends ConsumerState<ShopScreen> {
   ProductCategory? _category;
-  var _query = '';
+  // Disimpan di sini agar teks tidak hilang saat kotak cari tergulung jauh.
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,46 +124,143 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         .where(
           (p) =>
               (_category == null || p.category == _category) &&
-              p.name.toLowerCase().contains(_query.trim().toLowerCase()),
+              p.name.toLowerCase().contains(_search.text.trim().toLowerCase()),
         )
         .toList();
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+
+    Widget card(Product p) => Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: dark ? Colors.white12 : AppColors.divider),
+      ),
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/produk/${p.id}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: switch (p.image) {
+                final image? => ContentImage(image, radius: 0),
+                null => const Icon(Icons.inventory_2_outlined, size: 56),
+              },
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
+                    ),
+                    const SizedBox(height: 4),
+                    _Price(p),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: SmallButton(
+                '+Tambah',
+                outlined: true,
+                onPressed: () {
+                  ref.read(appStoreProvider.notifier).addToCart(p.id);
+                  _added(context, p);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Produk Rekomendasi'),
+      appBar: blueAppBar(
+        'Produk Rekomendasi',
         actions: [
           IconButton(
             tooltip: 'Pesanan saya',
             icon: const Icon(Icons.receipt_long_outlined),
             onPressed: () => context.push('/pesanan'),
           ),
-          const CartButton(),
+          const CartButton(color: Colors.white),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.only(bottom: 16),
         children: [
-          TextField(
-            onChanged: (v) => setState(() => _query = v),
-            decoration: const InputDecoration(
-              hintText: 'Cari produk',
-              prefixIcon: Icon(Icons.search),
+          BlueHeader(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 12, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Penuhi Kebutuhan Bunda dan Buah Hati dengan Lebih Mudah '
+                    'dan Praktis!',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Cari di sini...',
+                        prefixIcon: const Icon(Icons.search),
+                        isDense: true,
+                        fillColor: dark ? AppColors.darkSurface : Colors.white,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final c in [null, ...ProductCategory.values])
-                ChoiceChip(
-                  label: Text(c?.label ?? 'Semua'),
-                  selected: _category == c,
-                  onSelected: (_) => setState(() => _category = c),
-                ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                for (final c in [null, ...ProductCategory.values])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(c?.label ?? 'Semua'),
+                      selected: _category == c,
+                      showCheckmark: false,
+                      side: BorderSide.none,
+                      backgroundColor: dark
+                          ? Colors.white10
+                          : const Color(0xFFE6E6E6),
+                      selectedColor: dark
+                          ? theme.colorScheme.primaryContainer
+                          : const Color(0xFFB3D1F8),
+                      onSelected: (_) => setState(() => _category = c),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          const SampleNotice(shopNotice),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (products.isEmpty)
             const Padding(
               padding: EdgeInsets.all(24),
@@ -160,46 +269,29 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 textAlign: TextAlign.center,
               ),
             ),
-          for (final p in products)
+          // Baris berisi dua kartu; tingginya mengikuti isi agar font besar muat.
+          for (var i = 0; i < products.length; i += 2)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => context.push('/produk/${p.id}'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProductImage(p, size: 88),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(p.name),
-                              const SizedBox(height: 4),
-                              _Price(p),
-                              TextButton.icon(
-                                onPressed: () {
-                                  ref
-                                      .read(appStoreProvider.notifier)
-                                      .addToCart(p.id);
-                                  _added(context, p);
-                                },
-                                icon: const Icon(Icons.add),
-                                label: const Text('Tambah'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: card(products[i])),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: i + 1 < products.length
+                          ? card(products[i + 1])
+                          : const SizedBox(),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: SampleNotice(shopNotice),
+          ),
         ],
       ),
     );
@@ -215,42 +307,91 @@ class ProductScreen extends ConsumerWidget {
     final p = productById(id);
     if (p == null) return const NotFoundScreen();
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final heading = theme.textTheme.titleSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    final gap = Container(
+      height: 8,
+      color: dark ? Colors.white10 : const Color(0xFFE6E6E6),
+    );
+    Widget block(List<Widget> children) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detail Produk'),
-        actions: const [CartButton()],
+      appBar: AppBar(actions: const [CartButton()]),
+      bottomNavigationBar: Material(
+        elevation: 8,
+        color: theme.colorScheme.surface,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      ref.read(appStoreProvider.notifier).addToCart(p.id);
+                      _added(context, p);
+                    },
+                    child: const Text('+ Keranjang'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => context.push('/checkout?beli=${p.id}'),
+                    child: const Text('Beli Langsung'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
         children: [
-          Center(child: ProductImage(p, size: 240, label: 'Foto ${p.name}')),
-          const SizedBox(height: 16),
-          Text(p.name, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          _Price(p),
-          Text('${p.sold} terjual (angka contoh)'),
-          const SizedBox(height: 16),
-          Text('Deskripsi', style: theme.textTheme.titleMedium),
-          Text(p.description),
-          Text('Berat: ${p.weightGram} gram'),
-          const SizedBox(height: 16),
-          Text('Pengiriman', style: theme.textTheme.titleMedium),
-          Text('Dikirim dari ${p.originCity}'),
-          const SampleNotice(shopNotice),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () {
-              ref.read(appStoreProvider.notifier).addToCart(p.id);
-              _added(context, p);
-            },
-            icon: const Icon(Icons.add_shopping_cart),
-            label: const Text('Keranjang'),
+          ColoredBox(
+            color: Colors.white,
+            child: Center(
+              child: ProductImage(p, size: 340, label: 'Foto ${p.name}'),
+            ),
           ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: () => context.push('/checkout?beli=${p.id}'),
-            child: const Text('Beli Langsung'),
-          ),
+          block([
+            _Price(p, size: 20),
+            const SizedBox(height: 4),
+            Text(p.name),
+            const SizedBox(height: 4),
+            Text(
+              'Terjual ${p.sold} (angka contoh)',
+              style: theme.textTheme.bodySmall,
+            ),
+          ]),
+          gap,
+          block([
+            Text('Deskripsi Produk', style: heading),
+            const SizedBox(height: 4),
+            Text(p.description),
+            Text('Berat : ${p.weightGram} gram'),
+          ]),
+          gap,
+          block([
+            Text('Pengiriman', style: heading),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.location_on_outlined, size: 16),
+                const SizedBox(width: 4),
+                Expanded(child: Text('Dikirim dari ${p.originCity}')),
+              ],
+            ),
+            const SampleNotice(shopNotice),
+          ]),
         ],
       ),
     );

@@ -21,6 +21,7 @@ Future<void> main() async {
     for (final (font, file) in [
       ('Poppins', 'OFL-Poppins.txt'),
       ('Atkinson Hyperlegible', 'OFL-Atkinson.txt'),
+      ('Open Sans', 'OFL-OpenSans.txt'),
     ]) {
       yield LicenseEntryWithLineBreaks([
         font,

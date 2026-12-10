@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
 import '../../data/logic/who_standards.dart';
 import '../../data/models/child.dart';
@@ -100,28 +101,52 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
     final history = child.measurements.reversed.toList()
       ..sort((a, b) => b.date.compareTo(a.date));
 
-    Widget value(IconData icon, String label, String text) => Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Icon(icon, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    // Kartu Berat/Tinggi sekaligus menjadi pemilih grafik.
+    Widget value(bool weight, IconData icon, String label, String text) {
+      final dark = theme.brightness == Brightness.dark;
+      final color = weight ? AppColors.accentPink : AppColors.success;
+      final active = _weight == weight;
+      return Expanded(
+        child: Semantics(
+          selected: active,
+          button: true,
+          child: Material(
+            color: color.withValues(alpha: dark ? .25 : .12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(color: color, width: active ? 2.5 : 1),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => setState(() => _weight = weight),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
                   children: [
-                    Text(label),
-                    Text(text, style: theme.textTheme.titleMedium),
+                    Icon(icon, size: 32, color: dark ? Colors.white : color),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(label),
+                          Text(
+                            text,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Grafik Pertumbuhan')),
@@ -141,19 +166,21 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
             Row(
               children: [
                 value(
+                  true,
                   Icons.monitor_weight_outlined,
                   'Berat',
                   '${formatNumber(latest.weightKg)} kg',
                 ),
                 const SizedBox(width: 8),
                 value(
-                  Icons.height,
+                  false,
+                  Icons.straighten,
                   'Tinggi',
                   '${formatNumber(latest.heightCm)} cm',
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
               'Status gizi: ${nutrition?.label ?? 'tidak dapat dinilai'}',
               textAlign: TextAlign.center,
@@ -175,6 +202,12 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
             const SizedBox(height: 12),
           ],
           Card(
+            color: theme.brightness == Brightness.dark
+                ? null
+                : _weight
+                ? AppColors.pinkSoft
+                : const Color(0xFFE3F5EA),
+            elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -195,26 +228,24 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
                       ),
                     ],
                   ),
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: true, label: Text('Berat')),
-                      ButtonSegment(value: false, label: Text('Tinggi')),
-                    ],
-                    selected: {_weight},
-                    onSelectionChanged: (s) =>
-                        setState(() => _weight = s.first),
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final m in const [12, 24, 60])
-                        ChoiceChip(
-                          label: Text('0–$m bulan'),
-                          selected: range == m,
-                          onSelected: (_) => setState(() => _range = m),
-                        ),
-                    ],
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: DropdownButton<int>(
+                      value: range,
+                      isDense: true,
+                      isExpanded: true,
+                      underline: const SizedBox(),
+                      borderRadius: BorderRadius.circular(10),
+                      items: [
+                        for (final m in const [12, 24, 60])
+                          DropdownMenuItem(
+                            value: m,
+                            alignment: Alignment.centerRight,
+                            child: Text('Grafik 0–$m bulan'),
+                          ),
+                      ],
+                      onChanged: (m) => setState(() => _range = m),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   GrowthChart(child: child, weight: _weight, maxMonths: range),

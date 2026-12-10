@@ -73,13 +73,13 @@ void main() {
     expect(find.text('Wajib diisi'), findsWidgets);
 
     Future<void> enter(String label, String value) async {
-      final field = find.widgetWithText(TextFormField, label);
+      final field = find.byKey(ValueKey(label));
       await tester.ensureVisible(field);
       await tester.enterText(field, value);
     }
 
     Future<void> open(String label) async {
-      final field = find.widgetWithText(TextFormField, label);
+      final field = find.byKey(ValueKey(label));
       await tester.ensureVisible(field);
       await tester.tap(field);
       await tester.pumpAndSettle();
@@ -122,10 +122,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Ubah data anak'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Berat Badan (kg)'),
-      '7',
-    );
+    await tester.enterText(find.byKey(const ValueKey('Berat Badan (kg)')), '7');
     await tester.ensureVisible(find.text('Simpan'));
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
