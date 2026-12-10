@@ -67,7 +67,12 @@ class ServicesScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Semua Layanan, Satu Tempat')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showComingSoon(context, 'ChatBot'),
-        icon: const Icon(Icons.smart_toy_outlined),
+        icon: const ContentImage(
+          'assets/images/konten/chatbot.jpg',
+          width: 32,
+          height: 32,
+          radius: 16,
+        ),
         label: const Text('ChatBot'),
       ),
       body: ListView(
@@ -149,8 +154,8 @@ class ServicesScreen extends ConsumerWidget {
             ],
           ),
           const SampleNotice(
-            'Posyandu dan dokter di bawah ini hanya contoh, bukan tempat atau '
-            'orang sungguhan. Jarak tidak dihitung dari lokasi Anda.',
+            'Posyandu dan dokter di bawah ini hanya contoh dan fotonya sekadar '
+            'ilustrasi. Jarak tidak dihitung dari lokasi Anda.',
           ),
           const SizedBox(height: 8),
           Text('Posyandu Terdekat', style: heading),

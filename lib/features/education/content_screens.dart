@@ -18,6 +18,10 @@ class ArticleScreen extends StatelessWidget {
       id: a.id,
       spoken: [a.title, ...a.body],
       children: [
+        if (a.image case final image?) ...[
+          ContentImage(image, height: 200),
+          const SizedBox(height: 16),
+        ],
         Text(a.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text('Diterbitkan pada ${a.date}\nDitulis oleh ${a.author}'),
@@ -49,6 +53,10 @@ class RecipeScreen extends StatelessWidget {
       id: r.id,
       spoken: [r.title, r.summary, 'Bahan', ...r.ingredients, ...steps],
       children: [
+        if (r.image case final image?) ...[
+          ContentImage(image, height: 220, label: 'Foto ${r.title}'),
+          const SizedBox(height: 16),
+        ],
         Text(r.title, style: theme.textTheme.titleLarge),
         const SizedBox(height: 4),
         Text('${r.minutes} menit • Mulai usia ${r.minAgeMonths} bulan'),
@@ -59,8 +67,21 @@ class RecipeScreen extends StatelessWidget {
         for (final i in r.ingredients) Text('• $i'),
         const SizedBox(height: 16),
         Text('Cara membuat', style: theme.textTheme.titleMedium),
-        for (final s in steps)
+        for (final (i, s) in steps.indexed) ...[
           Padding(padding: const EdgeInsets.only(top: 8), child: Text(s)),
+          if (i < r.stepImages.length)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final image in r.stepImages[i])
+                    ContentImage(image, width: 128, height: 96),
+                ],
+              ),
+            ),
+        ],
         const SampleNotice(
           'Resep contoh, belum ditinjau ahli gizi. Perhatikan alergi dan '
           'kesiapan makan anak.',

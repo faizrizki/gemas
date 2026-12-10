@@ -62,8 +62,22 @@ class CartScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(p.name),
-                              Text(formatRupiah(p.price * qty)),
+                              Row(
+                                children: [
+                                  ProductImage(p, size: 56),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(p.name),
+                                        Text(formatRupiah(p.price * qty)),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                               Row(
                                 children: [
                                   IconButton(

@@ -77,7 +77,7 @@ void main() {
   testWidgets('beli langsung tidak mengubah keranjang', (tester) async {
     final prefs = await pumpApp(tester, {...oneChild, 'cart': '{"pr1":3}'});
     await go(tester, '/checkout?beli=pr6');
-    expect(find.textContaining('1 × Tumbuh Ceria'), findsOneWidget);
+    expect(find.textContaining('1 × Promina'), findsOneWidget);
     for (final (label, value) in [('Nama penerima', 'A'), ('Alamat', 'B')]) {
       await tester.enterText(find.widgetWithText(TextFormField, label), value);
     }

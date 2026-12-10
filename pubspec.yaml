@@ -63,6 +63,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/konten/
     - docs/KEBIJAKAN_PRIVASI.md
     - assets/fonts/OFL-Poppins.txt
     - assets/fonts/OFL-Atkinson.txt

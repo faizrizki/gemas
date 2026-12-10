@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
 import '../../data/models/child.dart';
+import '../../data/models/content.dart';
 
 /// Warna status yang tetap terbaca di mode terang dan gelap.
 Color riskColor(BuildContext context) =>
@@ -109,4 +110,78 @@ class BookmarkButton extends ConsumerWidget {
       onPressed: () => ref.read(appStoreProvider.notifier).toggleBookmark(id),
     );
   }
+}
+
+/// Gambar konten dengan ukuran tetap supaya tata letak tidak bergeser saat dimuat.
+/// Tanpa [label] dianggap hiasan oleh pembaca layar.
+class ContentImage extends StatelessWidget {
+  const ContentImage(
+    this.asset, {
+    super.key,
+    this.width,
+    this.height,
+    this.aspectRatio,
+    this.fit = BoxFit.cover,
+    this.radius = 12,
+    this.label,
+  });
+  final String asset;
+  final double? width, height, aspectRatio;
+  final BoxFit fit;
+  final double radius;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget image = Image.asset(
+      asset,
+      width: width ?? double.infinity,
+      height: height ?? double.infinity,
+      fit: fit,
+      semanticLabel: label,
+      excludeFromSemantics: label == null,
+    );
+    if (aspectRatio case final ratio?) {
+      image = AspectRatio(aspectRatio: ratio, child: image);
+    }
+    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
+  }
+}
+
+/// Kartu artikel dengan gambar sampul bila ada.
+class ArticleCard extends StatelessWidget {
+  const ArticleCard({
+    super.key,
+    required this.article,
+    required this.onTap,
+    this.trailing,
+  });
+  final Article article;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          children: [
+            if (article.image case final image?)
+              ContentImage(image, height: 180, radius: 0),
+            ListTile(
+              leading: article.image == null
+                  ? const Icon(Icons.article_outlined)
+                  : null,
+              title: Text(article.title),
+              subtitle: Text(article.date),
+              trailing: trailing,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

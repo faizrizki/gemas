@@ -24,7 +24,7 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 - Panduan orang tua: `docs/UJI_COBA.md`
 
 ## Selesai (Belanja, simulasi)
-- Katalog, detail, keranjang, checkout, riwayat pesanan dengan produk rekaan
+- Katalog, detail, keranjang, checkout, riwayat pesanan (simulasi; produk dan foto mengikuti desain)
 
 ## Berikutnya
 1. **AR dan ChatBot**

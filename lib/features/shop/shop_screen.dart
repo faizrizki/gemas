@@ -13,8 +13,8 @@ Product? productById(String id) =>
     productList.where((p) => p.id == id).firstOrNull;
 
 const shopNotice =
-    'Simulasi: produk dan merek rekaan, tidak ada barang yang dijual atau '
-    'dikirim.';
+    'Simulasi: tidak ada barang yang dijual atau dikirim. Harga hanya contoh; '
+    'merek milik pemiliknya masing-masing.';
 
 /// Tombol keranjang dengan jumlah barang.
 class CartButton extends ConsumerWidget {
@@ -33,6 +33,28 @@ class CartButton extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Foto produk di latar putih, atau ikon bila belum ada foto.
+class ProductImage extends StatelessWidget {
+  const ProductImage(this.product, {super.key, required this.size, this.label});
+  final Product product;
+  final double size;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => switch (product.image) {
+    final image? => ContentImage(
+      image,
+      width: size,
+      height: size,
+      label: label,
+    ),
+    null => SizedBox.square(
+      dimension: size,
+      child: Icon(Icons.inventory_2_outlined, size: size / 2),
+    ),
+  };
 }
 
 class _Price extends StatelessWidget {
@@ -150,7 +172,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.inventory_2_outlined, size: 40),
+                        ProductImage(p, size: 88),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -201,7 +223,7 @@ class ProductScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Icon(Icons.inventory_2_outlined, size: 120),
+          Center(child: ProductImage(p, size: 240, label: 'Foto ${p.name}')),
           const SizedBox(height: 16),
           Text(p.name, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),

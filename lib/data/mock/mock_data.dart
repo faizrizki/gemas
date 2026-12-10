@@ -1,11 +1,14 @@
 import '../models/content.dart';
 
-/// Data contoh untuk pengembangan. Nama tempat dan dokter bersifat rekaan.
-/// Sebelum rilis harus diganti data asli yang berizin.
+/// Data contoh untuk pengembangan. Jadwal dan profil tempat/dokter bersifat
+/// rekaan; foto di [_img] diambil dari desain Figma dan memuat orang serta merek
+/// asli. Sebelum rilis harus diganti data dan gambar yang berizin.
+const _img = 'assets/images/konten';
 
 const posyanduList = <Posyandu>[
   Posyandu(
     id: 'p1',
+    image: '$_img/posyandu_merpati.jpg',
     name: 'Posyandu Merpati',
     address: 'Jl. Bojongloa Kidul No 8, Bandung',
     distanceKm: 2.5,
@@ -64,6 +67,7 @@ const doctorList = <Doctor>[
   ),
   Doctor(
     id: 'd2',
+    image: '$_img/dokter_ahmad.jpg',
     name: 'Dr. Ahmad Michel',
     specialty: 'Dokter Anak',
     hospital: 'RSUD Ananda',
@@ -92,6 +96,7 @@ const doctorList = <Doctor>[
 const articleList = <Article>[
   Article(
     id: 'a1',
+    image: '$_img/artikel_suplemen.jpg',
     title: 'Suplemen untuk Anak: Kapan Diperlukan?',
     author: 'Tim Gemas (contoh)',
     date: '11 Januari 2024',
@@ -103,6 +108,7 @@ const articleList = <Article>[
   ),
   Article(
     id: 'a2',
+    image: '$_img/artikel_stadiometer.jpg',
     title: 'Cara Mengukur Tinggi Anak dengan Stadiometer',
     author: 'Tim Gemas (contoh)',
     date: '3 Februari 2024',
@@ -127,6 +133,7 @@ const articleList = <Article>[
 const videoList = <VideoItem>[
   VideoItem(
     id: 'v1',
+    image: '$_img/video_suami.jpg',
     title: 'Peran penting suami untuk ibu hamil',
     source: 'https://example.com/video/1',
     date: '15/02/2024',
@@ -135,6 +142,7 @@ const videoList = <VideoItem>[
   ),
   VideoItem(
     id: 'v2',
+    image: '$_img/video_mpasi.jpg',
     title: 'Tips penyelang MPASI praktis',
     source: 'https://example.com/video/2',
     date: '10/02/2024',
@@ -143,6 +151,7 @@ const videoList = <VideoItem>[
   ),
   VideoItem(
     id: 'v3',
+    image: '$_img/video_vitamin.jpg',
     title: '5 vitamin penting bagi ibu hamil',
     source: 'https://example.com/video/3',
     date: '05/01/2024',
@@ -154,6 +163,7 @@ const videoList = <VideoItem>[
 const recipeList = <Recipe>[
   Recipe(
     id: 'r1',
+    image: '$_img/resep_bubur_bayam.jpg',
     title: 'Resep MPASI Sederhana: Bubur Nasi dan Bayam',
     summary:
         'Bayam mengandung zat besi tinggi, sangat baik untuk mencegah anemia.',
@@ -173,20 +183,40 @@ const recipeList = <Recipe>[
   ),
   Recipe(
     id: 'r2',
+    image: '$_img/resep_labu.jpg',
     title: 'Sup Labu Kuning: Resep Mudah Dapatkan Vitamin Lengkap',
     summary: 'Labu kuning mengandung Vitamin A, C, E dan mineral yang baik.',
     minutes: 35,
     minAgeMonths: 6,
     ingredients: [
-      '100 g labu kuning',
-      '1 siung bawang putih',
-      '150 ml kaldu ayam',
-      'secukupnya keju parut',
+      '300 g labu kuning kukus',
+      '1 buah kentang ukuran sedang',
+      '1/2 buah wortel',
+      '100 g ayam',
+      '100 ml susu UHT',
+      '500 ml kaldu ayam',
+      '1 batang daun bawang',
+      '1 sdm tepung maizena',
+      '1 sdm margarin',
+      '1/2 buah bawang bombay',
+      '2 siung bawang putih',
+      'sejumput lada',
     ],
     steps: [
-      'Kukus labu kuning hingga empuk.',
-      'Tumis bawang putih, tambahkan kaldu dan labu.',
-      'Blender hingga halus, sajikan.',
+      'Potong besar kentang, wortel, dan ayam, lalu rebus sampai empuk (bisa juga dikukus bersama labunya).',
+      'Bila sudah empuk, tiriskan lalu blender bersama labu kukus hingga lembut.',
+      'Cincang bawang putih, bawang bombay, dan daun bawang.',
+      'Panaskan margarin, tumis bawang putih dan bawang bombay.',
+      'Masukkan susu dan kaldu. Setelah mendidih, masukkan labu yang sudah diblender, aduk dan beri lada. Masak hingga matang dan air menyusut.',
+      'Larutkan tepung maizena dengan sedikit air, tuang ke panci, aduk cepat. Matikan kompor bila sup sudah mengental.',
+    ],
+    stepImages: [
+      ['$_img/labu_langkah_1.jpg'],
+      ['$_img/labu_langkah_2.jpg', '$_img/labu_langkah_3.jpg'],
+      ['$_img/labu_langkah_4.jpg'],
+      ['$_img/labu_langkah_5.jpg'],
+      ['$_img/labu_langkah_6.jpg'],
+      ['$_img/labu_langkah_7.jpg'],
     ],
   ),
   Recipe(
@@ -204,27 +234,29 @@ const recipeList = <Recipe>[
   ),
 ];
 
-/// Produk dan merek rekaan untuk simulasi.
+/// Katalog simulasi mengikuti desain; harga dan jumlah terjual hanya contoh.
 const productList = <Product>[
   Product(
     id: 'pr1',
-    name: 'NutriBunda Vitamin Prenatal 60 Kapsul',
+    image: '$_img/produk_blackmores.jpg',
+    name: 'Blackmores Pregnancy & Breast-Feeding Gold 120 Kapsul',
     category: ProductCategory.hamil,
-    price: 125000,
-    strikePrice: 160000,
+    price: 505000,
+    strikePrice: 805000,
     description:
-        'Contoh vitamin untuk ibu hamil. Konsultasikan dengan dokter atau bidan sebelum mengonsumsi.',
-    weightGram: 90,
+        'Suplemen untuk ibu hamil dan menyusui. Konsultasikan dengan dokter atau bidan sebelum mengonsumsi.',
+    weightGram: 250,
     originCity: 'Bandung',
     sold: 98,
   ),
   Product(
     id: 'pr2',
-    name: 'BundaSehat Susu Ibu Hamil Vanila 180 g',
+    image: '$_img/produk_prenagen.jpg',
+    name: 'Prenagen Mommy French Vanilla 180 g',
     category: ProductCategory.hamil,
     price: 41000,
     strikePrice: 55000,
-    description: 'Contoh susu untuk ibu hamil rasa vanila, kemasan 180 gram.',
+    description: 'Susu untuk ibu hamil rasa vanila, kemasan 180 gram.',
     weightGram: 180,
     originCity: 'Jakarta Barat',
     sold: 134,
@@ -254,24 +286,27 @@ const productList = <Product>[
   ),
   Product(
     id: 'pr5',
-    name: 'Panen Kecil Tepung Beras Merah MPASI 200 g',
+    image: '$_img/produk_pediasure.jpg',
+    name: 'PediaSure Go Cokelat Formula UHT 4 x 110 ml',
     category: ProductCategory.mpasi,
-    price: 24000,
-    strikePrice: 30000,
-    description: 'Tepung beras merah untuk bubur MPASI, mulai usia 6 bulan.',
-    weightGram: 200,
+    price: 40200,
+    strikePrice: 45000,
+    description:
+        'Minuman formula siap minum untuk anak usia 1-10 tahun. Bukan untuk bayi; tanyakan ke dokter sebelum memberikan.',
+    weightGram: 480,
     originCity: 'Yogyakarta',
     sold: 187,
   ),
   Product(
     id: 'pr6',
-    name: 'Tumbuh Ceria Bubur Tim Salmon 8+ isi 5',
+    image: '$_img/produk_promina.jpg',
+    name: 'Promina Bubur Tim 8+ Salmon, 5 Box',
     category: ProductCategory.mpasi,
     price: 18400,
     strikePrice: 20000,
     description:
         'Bubur tim rasa salmon untuk usia 8 bulan ke atas. Berisi ikan.',
-    weightGram: 100,
+    weightGram: 500,
     originCity: 'Bandung',
     sold: 320,
   ),

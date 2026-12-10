@@ -41,18 +41,29 @@ class PosyanduCard extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Card(
-      child: ListTile(
-        leading: const Icon(Icons.local_hospital_outlined),
-        title: Text(posyandu.name),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/posyandu/${posyandu.id}'),
+        child: Column(
           children: [
-            Text('${formatNumber(posyandu.distanceKm)} km'),
-            _TravelTimes(posyandu),
+            if (posyandu.image case final image?)
+              ContentImage(image, height: 180, radius: 0),
+            ListTile(
+              leading: posyandu.image == null
+                  ? const Icon(Icons.local_hospital_outlined)
+                  : null,
+              title: Text(posyandu.name),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${formatNumber(posyandu.distanceKm)} km'),
+                  _TravelTimes(posyandu),
+                ],
+              ),
+              trailing: const Icon(Icons.chevron_right),
+            ),
           ],
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/posyandu/${posyandu.id}'),
       ),
     ),
   );
@@ -67,7 +78,13 @@ class DoctorCard extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Card(
       child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+        leading: switch (doctor.image) {
+          final image? => ContentImage(image, width: 56, height: 72),
+          null => const SizedBox(
+            width: 56,
+            child: CircleAvatar(child: Icon(Icons.person_outline)),
+          ),
+        },
         title: Text(doctor.name),
         subtitle: Text(
           '${doctor.hospital}\n${doctor.days}, ${doctor.hours}\n'
@@ -115,6 +132,10 @@ class PosyanduDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          if (p.image case final image?) ...[
+            ContentImage(image, height: 200, label: 'Foto ${p.name}'),
+            const SizedBox(height: 16),
+          ],
           Text(p.name, style: theme.textTheme.titleLarge),
           Text(p.address),
           Text('Penilaian ${formatNumber(p.rating)} dari 5'),
@@ -130,7 +151,9 @@ class PosyanduDetailScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text('• $a'),
             ),
-          const SampleNotice('Data contoh. Peta belum tersedia.'),
+          const SampleNotice(
+            'Data contoh, foto hanya ilustrasi. Peta belum tersedia.',
+          ),
         ],
       ),
     );
@@ -151,10 +174,13 @@ class DoctorDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const CircleAvatar(
-            radius: 40,
-            child: Icon(Icons.person_outline, size: 40),
-          ),
+          if (d.image case final image?)
+            ContentImage(image, height: 200)
+          else
+            const CircleAvatar(
+              radius: 40,
+              child: Icon(Icons.person_outline, size: 40),
+            ),
           const SizedBox(height: 12),
           Text(
             d.name,
@@ -173,7 +199,8 @@ class DoctorDetailScreen extends StatelessWidget {
           Text('Profil Dokter', style: theme.textTheme.titleMedium),
           Text(d.profile),
           const SampleNotice(
-            'Profil contoh, bukan dokter sungguhan. Peta belum tersedia.',
+            'Profil contoh, bukan dokter sungguhan; foto hanya ilustrasi. '
+            'Peta belum tersedia.',
           ),
         ],
       ),

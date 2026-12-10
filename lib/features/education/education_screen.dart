@@ -172,17 +172,21 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
             ),
           if (show(EducationTab.video) && videos.isNotEmpty)
             ...section('Rekomendasi Video', 'Video edukasi singkat', [
-              for (final v in videos) _VideoTile(video: v),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [for (final v in videos) _VideoTile(video: v)],
+                ),
+              ),
             ]),
           if (show(EducationTab.artikel) && articles.isNotEmpty)
             ...section('Artikel Pilihan', 'Informasi bermanfaat dan terkini', [
               for (final a in articles)
-                _ContentCard(
-                  id: a.id,
-                  icon: Icons.article_outlined,
-                  title: a.title,
-                  subtitle: a.date,
-                  path: '/artikel/${a.id}',
+                ArticleCard(
+                  article: a,
+                  trailing: BookmarkButton(id: a.id),
+                  onTap: () => context.push('/artikel/${a.id}'),
                 ),
             ]),
           if (show(EducationTab.resep) && recipes.isNotEmpty)
@@ -193,7 +197,7 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
                 for (final r in recipes)
                   _ContentCard(
                     id: r.id,
-                    icon: Icons.restaurant_menu,
+                    image: r.image,
                     title: r.title,
                     subtitle:
                         '${r.minutes} menit • Mulai ${r.minAgeMonths} bulan',
@@ -210,20 +214,23 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
 class _ContentCard extends StatelessWidget {
   const _ContentCard({
     required this.id,
-    required this.icon,
+    required this.image,
     required this.title,
     required this.subtitle,
     required this.path,
   });
   final String id, title, subtitle, path;
-  final IconData icon;
+  final String? image;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Card(
       child: ListTile(
-        leading: Icon(icon),
+        leading: switch (image) {
+          final image? => ContentImage(image, width: 56, height: 56),
+          null => const SizedBox(width: 56, child: Icon(Icons.restaurant_menu)),
+        },
         title: Text(title),
         subtitle: Text(subtitle),
         trailing: BookmarkButton(id: id),
@@ -238,14 +245,45 @@ class _VideoTile extends StatelessWidget {
   final VideoItem video;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
+  Widget build(BuildContext context) => SizedBox(
+    width: 160,
     child: Card(
-      child: ListTile(
-        leading: const Icon(Icons.play_circle_outline),
-        title: Text(video.title),
-        subtitle: const Text('Video belum tersedia'),
-        trailing: BookmarkButton(id: video.id),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              ContentImage(video.image, aspectRatio: 9 / 16, radius: 0),
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black54,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  child: BookmarkButton(id: video.id),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(video.title),
+                Text(
+                  'Video belum tersedia',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     ),
   );

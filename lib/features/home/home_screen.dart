@@ -11,6 +11,7 @@ import '../../data/logic/immunization.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/child.dart';
 import '../education/education_screen.dart';
+import '../shared/widgets.dart';
 import '../shell/coming_soon.dart';
 
 const _services = [
@@ -92,16 +93,9 @@ class HomeScreen extends ConsumerWidget {
                     ],
                   ),
                   for (final a in articleList)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.article_outlined),
-                          title: Text(a.title),
-                          subtitle: Text(a.date),
-                          onTap: () => context.push('/artikel/${a.id}'),
-                        ),
-                      ),
+                    ArticleCard(
+                      article: a,
+                      onTap: () => context.push('/artikel/${a.id}'),
                     ),
                 ],
               ),
