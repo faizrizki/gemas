@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/app_store.dart';
+import 'data/demo.dart';
 import 'data/reminder_scheduler.dart';
 import 'features/growth/growth_screen.dart';
 import 'features/growth/measurement_form_screen.dart';
@@ -18,8 +21,11 @@ import 'features/profile/child_detail_screen.dart';
 import 'features/profile/child_form_screen.dart';
 import 'features/services/places.dart';
 import 'features/services/services_screen.dart';
+import 'features/settings/privacy_screen.dart';
 import 'features/settings/settings_screen.dart';
-import 'features/shell/coming_soon.dart';
+import 'features/shop/checkout_screens.dart';
+import 'features/shop/shop_screen.dart';
+import 'features/shell/demo_frame.dart';
 import 'features/shell/main_shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -39,7 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch('/home', const HomeScreen()),
           branch('/layanan', const ServicesScreen()),
           branch('/edukasi', const EducationScreen()),
-          branch('/belanja', const ComingSoonScreen(title: 'Belanja')),
+          branch('/belanja', const ShopScreen()),
         ],
       ),
       GoRoute(
@@ -69,6 +75,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/dokter/:id',
         builder: (_, s) => DoctorDetailScreen(id: s.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/produk/:id',
+        builder: (_, s) => ProductScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/keranjang', builder: (_, _) => const CartScreen()),
+      GoRoute(
+        path: '/checkout',
+        builder: (_, s) =>
+            CheckoutScreen(buyNowId: s.uri.queryParameters['beli']),
+      ),
+      GoRoute(path: '/pesanan', builder: (_, _) => const OrdersScreen()),
       GoRoute(path: '/anak/baru', builder: (_, _) => const ChildFormScreen()),
       GoRoute(
         path: '/anak/:id',
@@ -100,6 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SettingsScreen(),
         routes: [
           GoRoute(path: 'faq', builder: (_, _) => const FaqScreen()),
+          GoRoute(path: 'privasi', builder: (_, _) => const PrivacyScreen()),
           GoRoute(path: 'tentang', builder: (_, _) => const AboutScreen()),
         ],
       ),
@@ -142,6 +160,8 @@ class _GemasAppState extends ConsumerState<GemasApp> {
     final dark = ref.watch(appStoreProvider.select((s) => s.darkMode));
     final large = ref.watch(appStoreProvider.select((s) => s.largeFont));
 
+    final demo = ref.watch(demoProvider);
+
     return MaterialApp.router(
       title: 'Gemas',
       debugShowCheckedModeBanner: false,
@@ -150,17 +170,26 @@ class _GemasAppState extends ConsumerState<GemasApp> {
       supportedLocales: const [Locale('id')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
+      // Di komputer, deretan horizontal juga bisa digeser dengan mouse.
+      scrollBehavior: demo
+          ? const MaterialScrollBehavior().copyWith(
+              dragDevices: PointerDeviceKind.values.toSet(),
+            )
+          : null,
       builder: (context, child) {
-        if (!large) return child!;
-        // "Font Lebih Besar": +4 pt pada teks isi, di atas pengaturan sistem.
-        final mq = MediaQuery.of(context);
-        final system = mq.textScaler.scale(14) / 14;
-        return MediaQuery(
-          data: mq.copyWith(
-            textScaler: TextScaler.linear(system * (14 + 4) / 14),
-          ),
-          child: child!,
-        );
+        var app = child!;
+        if (large) {
+          // "Font Lebih Besar": +4 pt pada teks isi, di atas pengaturan sistem.
+          final mq = MediaQuery.of(context);
+          final system = mq.textScaler.scale(14) / 14;
+          app = MediaQuery(
+            data: mq.copyWith(
+              textScaler: TextScaler.linear(system * (14 + 4) / 14),
+            ),
+            child: app,
+          );
+        }
+        return demo ? DemoFrame(child: app) : app;
       },
     );
   }

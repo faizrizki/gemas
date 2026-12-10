@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
 import '../../data/mock/mock_data.dart';
@@ -10,158 +9,182 @@ import '../shared/widgets.dart';
 import '../shell/coming_soon.dart';
 import 'places.dart';
 
-/// Tab Layanan: pintasan, posyandu, dan rekomendasi dokter.
+/// Tab Layanan: jadwal imunisasi, posyandu terdekat, dan rekomendasi dokter.
 class ServicesScreen extends ConsumerWidget {
   const ServicesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final children = ref.watch(appStoreProvider.select((s) => s.children));
-    final childId = children.firstOrNull?.id;
-    final theme = Theme.of(context);
-    final heading = theme.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w600,
+    final child = ref.watch(
+      appStoreProvider.select((s) => s.children.firstOrNull),
     );
-
-    void openForChild(String page) =>
-        context.push(childId == null ? '/anak/baru' : '/anak/$childId/$page');
-
-    Widget shortcut(String label, IconData icon, bool pink, VoidCallback tap) =>
-        Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: tap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: theme.brightness == Brightness.dark
-                        ? Colors.white10
-                        : pink
-                        ? AppColors.pinkSoft
-                        : AppColors.primarySoft,
-                    child: Icon(
-                      icon,
-                      color: pink
-                          ? AppColors.accentPink
-                          : theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
+    // Dokter yang punya foto ditampilkan lebih dulu, seperti pada desain.
+    final doctors = [...doctorList]
+      ..sort((a, b) => (a.image == null ? 1 : 0) - (b.image == null ? 1 : 0));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Semua Layanan, Satu Tempat')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showComingSoon(context, 'ChatBot'),
-        icon: const Icon(Icons.smart_toy_outlined),
-        label: const Text('ChatBot'),
-      ),
+      floatingActionButton: const _ChatButton(),
       body: ListView(
         // Ruang bawah agar tombol ChatBot tidak menutupi isi.
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+        padding: const EdgeInsets.only(bottom: 96),
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final c in children)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Card(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => context.push('/anak/${c.id}'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
+          Stack(
+            children: [
+              const Positioned.fill(
+                bottom: 40,
+                child: BlueHeader(child: SizedBox.expand()),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  MediaQuery.paddingOf(context).top + 20,
+                  12,
+                  0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                c.name,
-                                style: const TextStyle(
+                              const Text(
+                                'Selamat datang, Bunda',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
+                              const SizedBox(height: 4),
                               Text(
-                                '${c.gender.label} • '
-                                '${formatAge(c.ageMonths())}',
+                                'Mari cegah Stunting dengan penuhi gizi harian',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Pengaturan',
+                          icon: const AppIcon('setelan', color: Colors.white),
+                          onPressed: () => context.push('/pengaturan'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 16, 16),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      child?.name ?? 'Data anak belum ada',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                      ),
+                                    ),
+                                    Text(
+                                      child == null
+                                          ? 'Tambahkan untuk melihat jadwal'
+                                          : 'Lihat jadwal imunisasi disini',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              SmallButton(
+                                child == null ? 'Tambah' : 'Lihat',
+                                onPressed: () => context.push(
+                                  child == null
+                                      ? '/anak/baru'
+                                      : '/anak/${child.id}/imunisasi',
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ),
                     ),
-                  ),
-                if (children.isEmpty)
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                    ),
-                    onPressed: () => context.push('/anak/baru'),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambahkan Anak'),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              shortcut(
-                'AR Pengukuran',
-                Icons.view_in_ar,
-                false,
-                () => showComingSoon(context, 'AR Pengukuran'),
-              ),
-              shortcut(
-                'Jadwal Imunisasi',
-                Icons.event_available,
-                true,
-                () => openForChild('imunisasi'),
-              ),
-              shortcut(
-                'Posyandu Terdekat',
-                Icons.local_hospital_outlined,
-                false,
-                () => context.push('/posyandu'),
-              ),
-              shortcut(
-                'Grafik Tumbuh',
-                Icons.show_chart,
-                true,
-                () => openForChild('grafik'),
+                  ],
+                ),
               ),
             ],
           ),
-          const SampleNotice(
-            'Posyandu dan dokter di bawah ini hanya contoh, bukan tempat atau '
-            'orang sungguhan. Jarak tidak dihitung dari lokasi Anda.',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionTitle(
+                  'Posyandu Terdekat',
+                  action: 'Lihat semua',
+                  onAction: () => context.push('/posyandu'),
+                ),
+                FeaturedPosyandu(posyandu: posyanduList.first),
+                const Divider(color: AppColors.divider, height: 24),
+                const SectionTitle('Rekomendasi Dokter Terdekat'),
+                const SizedBox(height: 8),
+                for (final d in doctors) DoctorCard(doctor: d),
+                const SampleNotice(
+                  'Posyandu dan dokter di atas hanya contoh dan fotonya '
+                  'sekadar ilustrasi. Jarak tidak dihitung dari lokasi Anda.',
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Text('Posyandu Terdekat', style: heading),
-          const SizedBox(height: 8),
-          for (final p in posyanduList) PosyanduCard(posyandu: p),
-          const SizedBox(height: 8),
-          Text('Rekomendasi Dokter', style: heading),
-          const SizedBox(height: 8),
-          for (final d in doctorList) DoctorCard(doctor: d),
         ],
       ),
     );
   }
+}
+
+class _ChatButton extends StatelessWidget {
+  const _ChatButton();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'ChatBot',
+    child: GestureDetector(
+      onTap: () => showComingSoon(context, 'ChatBot'),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            elevation: 3,
+            shape: CircleBorder(),
+            child: ContentImage(
+              'assets/images/konten/chatbot.jpg',
+              width: 52,
+              height: 52,
+              radius: 26,
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            'ChatBot',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
+    ),
+  );
 }

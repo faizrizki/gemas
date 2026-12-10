@@ -45,6 +45,8 @@ dependencies:
   speech_to_text: ^7.4.0
   flutter_local_notifications: ^20.1.0
   timezone: ^0.10.1
+  flutter_file_dialog: ^3.0.3
+  flutter_svg: ^2.2.3
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +64,10 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/konten/
+    - assets/icons/
+    - assets/fonts/OFL-OpenSans.txt
+    - docs/KEBIJAKAN_PRIVASI.md
     - assets/fonts/OFL-Poppins.txt
     - assets/fonts/OFL-Atkinson.txt
 
@@ -76,6 +82,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
+    - family: Open Sans
+      fonts:
+        - asset: assets/fonts/OpenSans-Variable.ttf
     - family: Atkinson Hyperlegible
       fonts:
         - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf

@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'logic/backup.dart';
 import 'models/child.dart';
+import 'models/content.dart';
 
 /// Diisi di `main` (dan di tes) lewat override.
 final prefsProvider = Provider<SharedPreferences>(
@@ -18,6 +20,8 @@ class AppState {
     this.largeFont = false,
     this.reminders = false,
     this.bookmarks = const {},
+    this.cart = const {},
+    this.orders = const [],
   });
 
   final List<Child> children;
@@ -26,6 +30,14 @@ class AppState {
   /// id artikel, resep, atau video yang disimpan.
   final Set<String> bookmarks;
 
+  /// Keranjang simulasi: id produk -> jumlah.
+  final Map<String, int> cart;
+
+  /// Pesanan simulasi, terbaru di depan.
+  final List<Order> orders;
+
+  int get cartCount => cart.values.fold(0, (a, b) => a + b);
+
   AppState copyWith({
     List<Child>? children,
     bool? onboarded,
@@ -33,6 +45,8 @@ class AppState {
     bool? largeFont,
     bool? reminders,
     Set<String>? bookmarks,
+    Map<String, int>? cart,
+    List<Order>? orders,
   }) => AppState(
     children: children ?? this.children,
     onboarded: onboarded ?? this.onboarded,
@@ -40,6 +54,8 @@ class AppState {
     largeFont: largeFont ?? this.largeFont,
     reminders: reminders ?? this.reminders,
     bookmarks: bookmarks ?? this.bookmarks,
+    cart: cart ?? this.cart,
+    orders: orders ?? this.orders,
   );
 
   Child? childById(String id) {
@@ -58,6 +74,8 @@ class AppStore extends Notifier<AppState> {
   static const _large = 'largeFont';
   static const _reminders = 'reminders';
   static const _bookmarks = 'bookmarks';
+  static const _cart = 'cart';
+  static const _orders = 'orders';
 
   SharedPreferences get _prefs => ref.read(prefsProvider);
 
@@ -76,6 +94,13 @@ class AppStore extends Notifier<AppState> {
       largeFont: p.getBool(_large) ?? false,
       reminders: p.getBool(_reminders) ?? false,
       bookmarks: {...?p.getStringList(_bookmarks)},
+      cart: Map<String, int>.from(
+        jsonDecode(p.getString(_cart) ?? '{}') as Map,
+      ),
+      orders: [
+        for (final o in jsonDecode(p.getString(_orders) ?? '[]') as List)
+          Order.fromJson(o as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -170,6 +195,61 @@ class AppStore extends Notifier<AppState> {
     state = state.copyWith(bookmarks: next);
     await _prefs.setStringList(_bookmarks, next.toList());
   }
+
+  /// Gabungkan isi cadangan: anak dengan id sama diganti, lainnya tetap.
+  Future<void> restore(Backup backup) async {
+    final byId = {
+      for (final c in state.children) c.id: c,
+      for (final c in backup.children) c.id: c,
+    };
+    final marks = {...state.bookmarks, ...backup.bookmarks};
+    state = state.copyWith(bookmarks: marks);
+    await _prefs.setStringList(_bookmarks, marks.toList());
+    await _saveChildren(byId.values.toList());
+    // Dipulihkan sebelum selesai onboarding pun langsung dianggap selesai.
+    await finishOnboarding();
+  }
+
+  static const maxQty = 99;
+
+  /// Ubah jumlah di keranjang; 0 atau kurang berarti dihapus.
+  Future<void> setCartQty(String productId, int qty) async {
+    final cart = {...state.cart};
+    if (qty <= 0) {
+      cart.remove(productId);
+    } else {
+      cart[productId] = qty > maxQty ? maxQty : qty;
+    }
+    state = state.copyWith(cart: cart);
+    await _prefs.setString(_cart, jsonEncode(cart));
+  }
+
+  Future<void> addToCart(String productId) =>
+      setCartQty(productId, (state.cart[productId] ?? 0) + 1);
+
+  Future<void> _saveOrders(List<Order> orders) async {
+    state = state.copyWith(orders: orders);
+    await _prefs.setString(
+      _orders,
+      jsonEncode([for (final o in orders) o.toJson()]),
+    );
+  }
+
+  /// Simpan pesanan; [fromCart] mengosongkan keranjang.
+  Future<void> placeOrder(Order order, {required bool fromCart}) async {
+    await _saveOrders([order, ...state.orders]);
+    if (!fromCart) return;
+    state = state.copyWith(cart: const {});
+    await _prefs.remove(_cart);
+  }
+
+  /// Simulasi: majukan pesanan ke status berikutnya.
+  Future<void> advanceOrder(String orderId) => _saveOrders([
+    for (final o in state.orders)
+      o.id == orderId && o.status != OrderStatus.diterima
+          ? o.withStatus(OrderStatus.values[o.status.index + 1])
+          : o,
+  ]);
 
   Future<void> clearAll() async {
     await _prefs.clear();

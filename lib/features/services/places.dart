@@ -33,29 +33,141 @@ class _TravelTimes extends StatelessWidget {
   }
 }
 
+/// Foto posyandu dengan jarak dan nama di atasnya (tab Layanan).
+class FeaturedPosyandu extends StatelessWidget {
+  const FeaturedPosyandu({super.key, required this.posyandu});
+  final Posyandu posyandu;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => context.push('/posyandu/${posyandu.id}');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: open,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 190,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (posyandu.image case final image?)
+                    ContentImage(image, radius: 0),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.center,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black54],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 12,
+                    top: 20,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '${formatNumber(posyandu.distanceKm)} Km',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 8,
+                    right: 8,
+                    bottom: 16,
+                    child: Text(
+                      posyandu.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(child: _TravelTimes(posyandu)),
+            SmallButton('Lihat', onPressed: open),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class PosyanduCard extends StatelessWidget {
   const PosyanduCard({super.key, required this.posyandu});
   final Posyandu posyandu;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Card(
-      child: ListTile(
-        leading: const Icon(Icons.local_hospital_outlined),
-        title: Text(posyandu.name),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${formatNumber(posyandu.distanceKm)} km'),
-            _TravelTimes(posyandu),
-          ],
+  Widget build(BuildContext context) {
+    void open() => context.push('/posyandu/${posyandu.id}');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: open,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (posyandu.image case final image?) ...[
+                  ContentImage(image, height: 190, radius: 0),
+                  const SizedBox(height: 8),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            posyandu.name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            '${posyandu.bikeMin} Menit • '
+                            '${formatNumber(posyandu.distanceKm)} km',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SmallButton('Lihat', outlined: true, onPressed: open),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/posyandu/${posyandu.id}'),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class DoctorCard extends StatelessWidget {
@@ -63,22 +175,72 @@ class DoctorCard extends StatelessWidget {
   final Doctor doctor;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Card(
-      child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-        title: Text(doctor.name),
-        subtitle: Text(
-          '${doctor.hospital}\n${doctor.days}, ${doctor.hours}\n'
-          'Penilaian ${formatNumber(doctor.rating)} dari 5',
+  Widget build(BuildContext context) {
+    void open() => context.push('/dokter/${doctor.id}');
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: InkWell(
+        onTap: open,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            switch (doctor.image) {
+              final image? => ContentImage(
+                image,
+                width: 100,
+                height: 136,
+                radius: 8,
+              ),
+              null => Container(
+                width: 100,
+                height: 136,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.person_outline, size: 40),
+              ),
+            },
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    doctor.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(doctor.hospital, style: small),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_month_outlined,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${doctor.hours} | ${doctor.days}',
+                          style: small,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Stars(doctor.rating),
+                  const SizedBox(height: 4),
+                  SmallButton('Lihat', onPressed: open),
+                ],
+              ),
+            ),
+          ],
         ),
-        isThreeLine: true,
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push('/dokter/${doctor.id}'),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class PosyanduListScreen extends StatelessWidget {
@@ -90,12 +252,11 @@ class PosyanduListScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        for (final p in posyanduList) PosyanduCard(posyandu: p),
         const SampleNotice(
           'Daftar contoh, bukan posyandu sungguhan. Tanyakan posyandu terdekat '
           'ke kader, RT/RW, atau puskesmas.',
         ),
-        const SizedBox(height: 8),
-        for (final p in posyanduList) PosyanduCard(posyandu: p),
       ],
     ),
   );
@@ -115,9 +276,25 @@ class PosyanduDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(p.name, style: theme.textTheme.titleLarge),
+          if (p.image case final image?) ...[
+            ContentImage(image, height: 200, label: 'Foto ${p.name}'),
+            const SizedBox(height: 16),
+          ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  p.name,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Stars(p.rating),
+            ],
+          ),
           Text(p.address),
-          Text('Penilaian ${formatNumber(p.rating)} dari 5'),
           const SizedBox(height: 8),
           _TravelTimes(p),
           const SizedBox(height: 8),
@@ -130,7 +307,9 @@ class PosyanduDetailScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text('• $a'),
             ),
-          const SampleNotice('Data contoh. Peta belum tersedia.'),
+          const SampleNotice(
+            'Data contoh, foto hanya ilustrasi. Peta belum tersedia.',
+          ),
         ],
       ),
     );
@@ -151,10 +330,13 @@ class DoctorDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const CircleAvatar(
-            radius: 40,
-            child: Icon(Icons.person_outline, size: 40),
-          ),
+          if (d.image case final image?)
+            ContentImage(image, height: 200)
+          else
+            const CircleAvatar(
+              radius: 40,
+              child: Icon(Icons.person_outline, size: 40),
+            ),
           const SizedBox(height: 12),
           Text(
             d.name,
@@ -173,7 +355,8 @@ class DoctorDetailScreen extends StatelessWidget {
           Text('Profil Dokter', style: theme.textTheme.titleMedium),
           Text(d.profile),
           const SampleNotice(
-            'Profil contoh, bukan dokter sungguhan. Peta belum tersedia.',
+            'Profil contoh, bukan dokter sungguhan; foto hanya ilustrasi. '
+            'Peta belum tersedia.',
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/measure_input.dart';
 import '../../data/app_store.dart';
 import '../../data/models/child.dart';
+import '../shared/widgets.dart';
 
 /// Profil Anak. [id] null berarti tambah anak baru; data ukuran di sini
 /// menjadi pengukuran pertama (sumber `profil`).
@@ -144,6 +145,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     if (mounted) context.pop();
   }
 
+  /// Label berikon di atas kotak isian, seperti pada desain.
   Widget _field(
     String label,
     IconData icon,
@@ -153,98 +155,181 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     VoidCallback? onTap,
     bool readOnly = false,
     bool number = false,
+    IconData? suffix,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
-      controller: controller,
-      readOnly: readOnly || onTap != null,
-      onTap: onTap,
-      validator: validator,
-      keyboardType: number
-          ? const TextInputType.numberWithOptions(decimal: true)
-          : null,
-      textCapitalization: TextCapitalization.words,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        prefixIcon: Icon(icon),
-      ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              Icon(icon, size: 20),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Semantics(
+          label: label,
+          child: TextFormField(
+            key: ValueKey(label),
+            controller: controller,
+            readOnly: readOnly || onTap != null,
+            onTap: onTap,
+            validator: validator,
+            keyboardType: number
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : null,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: hint,
+              isDense: true,
+              suffixIcon: suffix == null ? null : Icon(suffix),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 
   @override
   Widget build(BuildContext context) {
     final needsMeasure = _existing == null || _profile != null;
+    final theme = Theme.of(context);
+    Widget circle(double size) => Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(0x1F2396FE),
+      ),
+    );
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil Anak')),
-      body: Form(
-        key: _form,
-        // Bukan ListView agar semua isian tetap tervalidasi saat di luar layar.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _field(
-                'Nama Lengkap',
-                Icons.person_outline,
-                _name,
-                validator: (t) =>
-                    (t ?? '').trim().isEmpty ? 'Wajib diisi' : null,
+      body: Stack(
+        children: [
+          Positioned(right: -20, top: 60, child: circle(100)),
+          Positioned(right: 60, top: 155, child: circle(50)),
+          SafeArea(
+            child: Form(
+              key: _form,
+              // Bukan ListView agar semua isian tetap tervalidasi di luar layar.
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: BackButton(),
+                    ),
+                    const GemasWordmark(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(32, 32, 32, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Profil Anak',
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            _existing == null
+                                ? 'Tambahkan data anak disini'
+                                : 'Ubah data anak disini',
+                          ),
+                          const SizedBox(height: 20),
+                          _field(
+                            'Nama Lengkap',
+                            Icons.person_outline,
+                            _name,
+                            validator: (t) =>
+                                (t ?? '').trim().isEmpty ? 'Wajib diisi' : null,
+                          ),
+                          _field(
+                            'Jenis Kelamin',
+                            Icons.transgender,
+                            _gender,
+                            suffix: Icons.arrow_drop_down,
+                            onTap: _pickGender,
+                            validator: (_) =>
+                                _genderValue == null ? 'Wajib diisi' : null,
+                          ),
+                          _field(
+                            'Usia',
+                            Icons.child_care,
+                            _age,
+                            hint: 'Dihitung dari tanggal lahir',
+                            readOnly: true,
+                          ),
+                          _field(
+                            'Ulang Tahun',
+                            Icons.calendar_today_outlined,
+                            _birth,
+                            hint: 'Pilih tanggal',
+                            suffix: Icons.calendar_month_outlined,
+                            onTap: _pickBirth,
+                            validator: (_) =>
+                                _birthValue == null ? 'Wajib diisi' : null,
+                          ),
+                          _field(
+                            'Berat Badan (kg)',
+                            Icons.accessibility_new,
+                            _weight,
+                            number: true,
+                            validator: numberRange(
+                              1,
+                              40,
+                              'kg',
+                              optional: !needsMeasure,
+                            ),
+                          ),
+                          _field(
+                            'Tinggi / Panjang Badan (cm)',
+                            Icons.height,
+                            _height,
+                            number: true,
+                            validator: (t) => numberRange(
+                              30,
+                              130,
+                              'cm',
+                              optional: _weight.text.trim().isEmpty,
+                            )(t),
+                          ),
+                          _field(
+                            'Lingkar Kepala (cm, opsional)',
+                            Icons.face_outlined,
+                            _head,
+                            number: true,
+                            validator: numberRange(
+                              25,
+                              60,
+                              'cm',
+                              optional: true,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _save,
+                            child: const Text('Simpan'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              _field(
-                'Jenis Kelamin',
-                Icons.wc,
-                _gender,
-                onTap: _pickGender,
-                validator: (_) => _genderValue == null ? 'Wajib diisi' : null,
-              ),
-              _field(
-                'Ulang Tahun',
-                Icons.calendar_today_outlined,
-                _birth,
-                hint: 'Pilih tanggal',
-                onTap: _pickBirth,
-                validator: (_) => _birthValue == null ? 'Wajib diisi' : null,
-              ),
-              _field(
-                'Usia',
-                Icons.cake_outlined,
-                _age,
-                hint: 'Dihitung dari tanggal lahir',
-                readOnly: true,
-              ),
-              _field(
-                'Berat Badan (kg)',
-                Icons.monitor_weight_outlined,
-                _weight,
-                number: true,
-                validator: numberRange(1, 40, 'kg', optional: !needsMeasure),
-              ),
-              _field(
-                'Tinggi / Panjang Badan (cm)',
-                Icons.height,
-                _height,
-                number: true,
-                validator: (t) => numberRange(
-                  30,
-                  130,
-                  'cm',
-                  optional: _weight.text.trim().isEmpty,
-                )(t),
-              ),
-              _field(
-                'Lingkar Kepala (cm, opsional)',
-                Icons.face_outlined,
-                _head,
-                number: true,
-                validator: numberRange(25, 60, 'cm', optional: true),
-              ),
-              const SizedBox(height: 8),
-              FilledButton(onPressed: _save, child: const Text('Simpan')),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

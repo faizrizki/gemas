@@ -157,7 +157,7 @@ String countdownText(ImmunizationItem item, [DateTime? now]) {
   final today = now ?? DateTime.now();
   final d0 = DateTime(today.year, today.month, today.day);
   final days = item.dueDate.difference(d0).inDays;
-  if (days > 0) return '$days hari lagi !';
-  if (days == 0) return 'hari ini !';
+  if (days > 0) return '$days hari lagi\u00A0!';
+  if (days == 0) return 'hari ini\u00A0!';
   return 'terlewat ${-days} hari';
 }
