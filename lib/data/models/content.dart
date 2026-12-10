@@ -1,0 +1,137 @@
+class Posyandu {
+  const Posyandu({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.distanceKm,
+    required this.carMin,
+    required this.bikeMin,
+    required this.walkMin,
+    required this.rating,
+    required this.openDays,
+    required this.hours,
+    required this.agenda,
+  });
+  final String id, name, address, openDays, hours;
+  final double distanceKm, rating;
+  final int carMin, bikeMin, walkMin;
+  final List<String> agenda;
+}
+
+class Doctor {
+  const Doctor({
+    required this.id,
+    required this.name,
+    required this.specialty,
+    required this.hospital,
+    required this.days,
+    required this.hours,
+    required this.experienceYears,
+    required this.rating,
+    required this.profile,
+  });
+  final String id, name, specialty, hospital, days, hours, profile;
+  final int experienceYears;
+  final double rating;
+}
+
+class Article {
+  const Article({
+    required this.id,
+    required this.title,
+    required this.author,
+    required this.date,
+    required this.body,
+  });
+  final String id, title, author, date;
+  final List<String> body;
+}
+
+class VideoItem {
+  const VideoItem({
+    required this.id,
+    required this.title,
+    required this.source,
+    required this.date,
+    required this.likes,
+    required this.comments,
+  });
+  final String id, title, source, date;
+  final int likes, comments;
+}
+
+class Recipe {
+  const Recipe({
+    required this.id,
+    required this.title,
+    required this.summary,
+    required this.minutes,
+    required this.minAgeMonths,
+    required this.ingredients,
+    required this.steps,
+  });
+  final String id, title, summary;
+  final int minutes, minAgeMonths;
+  final List<String> ingredients, steps;
+}
+
+enum ProductCategory {
+  mpasi('MPASI'),
+  hamil('Kebutuhan Hamil'),
+  menyusui('Menyusui');
+
+  const ProductCategory(this.label);
+  final String label;
+}
+
+class Product {
+  const Product({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.price,
+    required this.strikePrice,
+    required this.description,
+    required this.weightGram,
+    required this.originCity,
+    required this.sold,
+  });
+  final String id, name, description, originCity;
+  final ProductCategory category;
+  final int price, strikePrice, weightGram, sold;
+}
+
+enum OrderStatus {
+  menungguBayar('Menunggu bayar'),
+  dikemas('Dikemas'),
+  dikirim('Dikirim'),
+  diterima('Diterima');
+
+  const OrderStatus(this.label);
+  final String label;
+}
+
+class Order {
+  const Order({
+    required this.id,
+    required this.date,
+    required this.address,
+    required this.items,
+    required this.shipping,
+    required this.status,
+  });
+  final String id, address;
+  final DateTime date;
+  final Map<String, int> items; // productId -> qty
+  final int shipping;
+  final OrderStatus status;
+}
+
+enum ChatRole { user, assistant }
+
+class ChatMessage {
+  const ChatMessage(this.role, this.text, this.time);
+  final ChatRole role;
+  final String text;
+  final DateTime time;
+}

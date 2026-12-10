@@ -1,0 +1,5 @@
+# Salin menjadi key.properties (jangan pernah dibagikan atau di-commit).
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=C:/lokasi/aman/gemas-upload.jks

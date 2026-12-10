@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'core/theme/app_theme.dart';
+import 'data/app_store.dart';
+import 'features/home/home_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/profile/child_detail_screen.dart';
+import 'features/profile/child_form_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/shell/coming_soon.dart';
+import 'features/shell/main_shell.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  StatefulShellBranch branch(String path, Widget screen) => StatefulShellBranch(
+    routes: [GoRoute(path: path, builder: (_, _) => screen)],
+  );
+
+  final router = GoRouter(
+    initialLocation: ref.read(appStoreProvider).onboarded
+        ? '/home'
+        : '/onboarding',
+    routes: [
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => MainShell(shell: shell),
+        branches: [
+          branch('/home', const HomeScreen()),
+          branch('/layanan', const ComingSoonScreen(title: 'Layanan')),
+          branch('/edukasi', const ComingSoonScreen(title: 'Edukasi')),
+          branch('/belanja', const ComingSoonScreen(title: 'Belanja')),
+        ],
+      ),
+      GoRoute(path: '/anak/baru', builder: (_, _) => const ChildFormScreen()),
+      GoRoute(
+        path: '/anak/:id',
+        builder: (_, s) => ChildDetailScreen(id: s.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'ubah',
+            builder: (_, s) => ChildFormScreen(id: s.pathParameters['id']),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/pengaturan',
+        builder: (_, _) => const SettingsScreen(),
+        routes: [
+          GoRoute(path: 'faq', builder: (_, _) => const FaqScreen()),
+          GoRoute(path: 'tentang', builder: (_, _) => const AboutScreen()),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+class GemasApp extends ConsumerWidget {
+  const GemasApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = ref.watch(appStoreProvider.select((s) => s.darkMode));
+    final large = ref.watch(appStoreProvider.select((s) => s.largeFont));
+
+    return MaterialApp.router(
+      title: 'Gemas',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(dark: dark, largeFont: large),
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      routerConfig: ref.watch(routerProvider),
+      builder: (context, child) {
+        if (!large) return child!;
+        // "Font Lebih Besar": +4 pt pada teks isi, di atas pengaturan sistem.
+        final mq = MediaQuery.of(context);
+        final system = mq.textScaler.scale(14) / 14;
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: TextScaler.linear(system * (14 + 4) / 14),
+          ),
+          child: child!,
+        );
+      },
+    );
+  }
+}
