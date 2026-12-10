@@ -12,11 +12,13 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 - Grafik WHO berat dan tinggi menurut usia (0-12, 0-24, 0-60 bulan)
 - Jadwal imunisasi: konfirmasi satu per satu atau sekaligus, penanda terlewat
 
+## Selesai (notifikasi)
+- Pengingat imunisasi H-7 dan H-1 di HP, mati secara bawaan
+
 ## Berikutnya
-1. **Notifikasi:** pengingat imunisasi H-7 dan H-1 (usulan PRD)
-2. **Akun:** Supabase (daftar, masuk, sinkronisasi, RLS)
-3. **AR dan ChatBot**
-4. **Konten dan layanan:** artikel, video, resep, posyandu, dokter, belanja
+1. **Akun:** Supabase (daftar, masuk, sinkronisasi, RLS)
+2. **AR dan ChatBot**
+3. **Konten dan layanan:** artikel, video, resep, posyandu, dokter, belanja
 
 ## Wajib sebelum rilis publik
 - [ ] Verifikasi jadwal imunisasi ke dokumen asli IDAI 2024 dan Kemenkes

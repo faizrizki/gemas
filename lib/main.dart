@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'data/app_store.dart';
+import 'data/reminder_scheduler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,9 +25,20 @@ Future<void> main() async {
     }
   });
 
+  // Gagal menyiapkan notifikasi tidak boleh menghalangi aplikasi dibuka.
+  final scheduler = LocalReminderScheduler();
+  try {
+    await scheduler.init();
+  } catch (e, s) {
+    FlutterError.reportError(FlutterErrorDetails(exception: e, stack: s));
+  }
+
   runApp(
     ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        reminderSchedulerProvider.overrideWithValue(scheduler),
+      ],
       child: const GemasApp(),
     ),
   );

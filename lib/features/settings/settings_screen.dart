@@ -69,6 +69,12 @@ class SettingsScreen extends ConsumerWidget {
             child: Text('Lainnya', style: heading),
           ),
           ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('Pengingat Imunisasi'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/notifikasi'),
+          ),
+          ListTile(
             leading: const Icon(Icons.help_outline),
             title: const Text('Soal Sering Ditanya'),
             trailing: const Icon(Icons.chevron_right),

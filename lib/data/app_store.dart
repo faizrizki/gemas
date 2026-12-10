@@ -16,21 +16,24 @@ class AppState {
     this.onboarded = false,
     this.darkMode = false,
     this.largeFont = false,
+    this.reminders = false,
   });
 
   final List<Child> children;
-  final bool onboarded, darkMode, largeFont;
+  final bool onboarded, darkMode, largeFont, reminders;
 
   AppState copyWith({
     List<Child>? children,
     bool? onboarded,
     bool? darkMode,
     bool? largeFont,
+    bool? reminders,
   }) => AppState(
     children: children ?? this.children,
     onboarded: onboarded ?? this.onboarded,
     darkMode: darkMode ?? this.darkMode,
     largeFont: largeFont ?? this.largeFont,
+    reminders: reminders ?? this.reminders,
   );
 
   Child? childById(String id) {
@@ -47,6 +50,7 @@ class AppStore extends Notifier<AppState> {
   static const _onboarded = 'onboarded';
   static const _dark = 'darkMode';
   static const _large = 'largeFont';
+  static const _reminders = 'reminders';
 
   SharedPreferences get _prefs => ref.read(prefsProvider);
 
@@ -63,6 +67,7 @@ class AppStore extends Notifier<AppState> {
       onboarded: p.getBool(_onboarded) ?? false,
       darkMode: p.getBool(_dark) ?? false,
       largeFont: p.getBool(_large) ?? false,
+      reminders: p.getBool(_reminders) ?? false,
     );
   }
 
@@ -144,6 +149,11 @@ class AppStore extends Notifier<AppState> {
   Future<void> setLargeFont(bool value) async {
     state = state.copyWith(largeFont: value);
     await _prefs.setBool(_large, value);
+  }
+
+  Future<void> setReminders(bool value) async {
+    state = state.copyWith(reminders: value);
+    await _prefs.setBool(_reminders, value);
   }
 
   Future<void> clearAll() async {

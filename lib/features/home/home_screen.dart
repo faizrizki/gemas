@@ -159,7 +159,7 @@ class _Header extends StatelessWidget {
                 tooltip: 'Notifikasi',
                 color: Colors.white,
                 icon: const Icon(Icons.notifications_outlined),
-                onPressed: () => showComingSoon(context, 'Notifikasi'),
+                onPressed: () => context.push('/notifikasi'),
               ),
             ],
           ),

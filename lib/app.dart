@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/app_store.dart';
+import 'data/reminder_scheduler.dart';
 import 'features/growth/growth_screen.dart';
 import 'features/growth/measurement_form_screen.dart';
 import 'features/immunization/immunization_screen.dart';
+import 'features/notifications/notifications_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/child_detail_screen.dart';
@@ -35,6 +37,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           branch('/edukasi', const ComingSoonScreen(title: 'Edukasi')),
           branch('/belanja', const ComingSoonScreen(title: 'Belanja')),
         ],
+      ),
+      GoRoute(
+        path: '/notifikasi',
+        builder: (_, _) => const NotificationsScreen(),
       ),
       GoRoute(path: '/anak/baru', builder: (_, _) => const ChildFormScreen()),
       GoRoute(
@@ -76,11 +82,36 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class GemasApp extends ConsumerWidget {
+class GemasApp extends ConsumerStatefulWidget {
   const GemasApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GemasApp> createState() => _GemasAppState();
+}
+
+class _GemasAppState extends ConsumerState<GemasApp> {
+  @override
+  void initState() {
+    super.initState();
+    final scheduler = ref.read(reminderSchedulerProvider);
+    scheduler.onOpen = _openReminder;
+    final launch = scheduler.launchChildId;
+    if (launch != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openReminder(launch);
+      });
+    }
+  }
+
+  /// Ketukan notifikasi membuka jadwal imunisasi anak yang diingatkan.
+  void _openReminder(String childId) {
+    if (ref.read(appStoreProvider).childById(childId) == null) return;
+    ref.read(routerProvider).push('/anak/$childId/imunisasi');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(reminderSyncProvider);
     final dark = ref.watch(appStoreProvider.select((s) => s.darkMode));
     final large = ref.watch(appStoreProvider.select((s) => s.largeFont));
 
