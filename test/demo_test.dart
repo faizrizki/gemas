@@ -57,10 +57,11 @@ void main() {
     expect(find.textContaining('Demo portofolio'), findsNWidgets(2));
     expect(find.text('Amelia'), findsWidgets);
     expect(find.byTooltip('Notifikasi'), findsNothing);
-    expect(
-      MediaQuery.sizeOf(tester.element(find.byType(Scaffold).first)),
-      const Size(390, 844),
-    );
+    // Selebar HP; tingginya mengikuti jendela, dengan ruang status bar.
+    final screen = MediaQuery.of(tester.element(find.byType(Scaffold).first));
+    expect(screen.size.width, 390);
+    expect(screen.size.height, inInclusiveRange(640, 844));
+    expect(screen.padding.top, 32);
 
     await go(tester, '/pengaturan');
     expect(find.text('Cadangkan Data'), findsNothing);
