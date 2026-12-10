@@ -91,6 +91,18 @@ class ChildDetailScreen extends ConsumerWidget {
           Text('${child.gender.label} • ${formatAge(child.ageMonths())}'),
           Text('Lahir ${formatDate(child.birthDate)}'),
           const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => context.push('/anak/$id/grafik'),
+            icon: const Icon(Icons.show_chart),
+            label: const Text('Grafik & Riwayat'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/anak/$id/imunisasi'),
+            icon: const Icon(Icons.event_available),
+            label: const Text('Jadwal Imunisasi'),
+          ),
+          const SizedBox(height: 16),
           if (m == null)
             const Text('Belum ada pengukuran.')
           else ...[

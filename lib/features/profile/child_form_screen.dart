@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/measure_input.dart';
 import '../../data/app_store.dart';
 import '../../data/models/child.dart';
 
@@ -107,25 +108,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     if (picked != null) setState(() => _setBirth(picked));
   }
 
-  double? _parse(String text) =>
-      double.tryParse(text.trim().replaceAll(',', '.'));
-
-  String? Function(String?) _range(
-    double min,
-    double max,
-    String unit, {
-    bool optional = false,
-  }) => (text) {
-    if (text == null || text.trim().isEmpty) {
-      return optional ? null : 'Wajib diisi';
-    }
-    final v = _parse(text);
-    if (v == null || v < min || v > max) {
-      return 'Isi antara ${formatNumber(min)} dan ${formatNumber(max)} $unit';
-    }
-    return null;
-  };
-
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
     _saving = true;
@@ -138,9 +120,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       measurement = Measurement(
         id: _profile?.id ?? '$id-profil',
         date: _profile?.date ?? DateTime(now.year, now.month, now.day),
-        weightKg: _parse(_weight.text)!,
-        heightCm: _parse(_height.text)!,
-        headCm: _parse(_head.text),
+        weightKg: parseNumber(_weight.text)!,
+        heightCm: parseNumber(_height.text)!,
+        headCm: parseNumber(_head.text),
         source: 'profil',
         lying: _profile?.lying,
       );
@@ -237,14 +219,14 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                 Icons.monitor_weight_outlined,
                 _weight,
                 number: true,
-                validator: _range(1, 40, 'kg', optional: !needsMeasure),
+                validator: numberRange(1, 40, 'kg', optional: !needsMeasure),
               ),
               _field(
                 'Tinggi / Panjang Badan (cm)',
                 Icons.height,
                 _height,
                 number: true,
-                validator: (t) => _range(
+                validator: (t) => numberRange(
                   30,
                   130,
                   'cm',
@@ -256,7 +238,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                 Icons.face_outlined,
                 _head,
                 number: true,
-                validator: _range(25, 60, 'cm', optional: true),
+                validator: numberRange(25, 60, 'cm', optional: true),
               ),
               const SizedBox(height: 8),
               FilledButton(onPressed: _save, child: const Text('Simpan')),

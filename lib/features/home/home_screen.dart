@@ -32,7 +32,9 @@ class HomeScreen extends ConsumerWidget {
 
     // Imunisasi program yang paling dekat di antara semua anak.
     (Child, ImmunizationItem)? next;
+    var overdue = 0;
     for (final c in children) {
+      overdue += overdueImmunizations(c).length;
       final item = nextImmunization(c);
       if (item == null) continue;
       if (next == null || item.dueDate.isBefore(next.$2.dueDate)) {
@@ -53,7 +55,11 @@ class HomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (next != null) ...[
-                    _ImmunizationBanner(child: next.$1, item: next.$2),
+                    _ImmunizationBanner(
+                      child: next.$1,
+                      item: next.$2,
+                      overdue: overdue,
+                    ),
                     const SizedBox(height: 16),
                   ],
                   Text(
@@ -63,7 +69,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const _ServiceGrid(),
+                  _ServiceGrid(childId: children.firstOrNull?.id),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -260,9 +266,14 @@ class _ChildCard extends StatelessWidget {
 }
 
 class _ImmunizationBanner extends StatelessWidget {
-  const _ImmunizationBanner({required this.child, required this.item});
+  const _ImmunizationBanner({
+    required this.child,
+    required this.item,
+    required this.overdue,
+  });
   final Child child;
   final ImmunizationItem item;
+  final int overdue;
 
   @override
   Widget build(BuildContext context) {
@@ -287,6 +298,11 @@ class _ImmunizationBanner extends StatelessWidget {
                 ),
                 Text('Jadwal imunisasi: ${countdownText(item)}', style: white),
                 Text(item.vaccine.name, style: white),
+                if (overdue > 0)
+                  Text(
+                    '$overdue imunisasi terlewat belum dikonfirmasi',
+                    style: white.copyWith(fontWeight: FontWeight.w600),
+                  ),
               ],
             ),
           ),
@@ -296,7 +312,7 @@ class _ImmunizationBanner extends StatelessWidget {
               backgroundColor: Colors.white,
               foregroundColor: AppColors.primaryDark,
             ),
-            onPressed: () => showComingSoon(context, 'Jadwal imunisasi'),
+            onPressed: () => context.push('/anak/${child.id}/imunisasi'),
             child: const Text('Detail'),
           ),
         ],
@@ -306,7 +322,24 @@ class _ImmunizationBanner extends StatelessWidget {
 }
 
 class _ServiceGrid extends StatelessWidget {
-  const _ServiceGrid();
+  const _ServiceGrid({required this.childId});
+
+  /// Anak yang dibuka pertama pada layanan per anak (null: belum ada anak).
+  final String? childId;
+
+  static const _routes = {
+    'Jadwal Imunisasi': 'imunisasi',
+    'Grafik Pertumbuhan': 'grafik',
+  };
+
+  void _open(BuildContext context, String label) {
+    final route = _routes[label];
+    if (route == null) {
+      showComingSoon(context, label);
+    } else {
+      context.push(childId == null ? '/anak/baru' : '/anak/$childId/$route');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -324,7 +357,7 @@ class _ServiceGrid extends StatelessWidget {
                 width: width,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => showComingSoon(context, label),
+                  onTap: () => _open(context, label),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Column(
@@ -345,7 +378,9 @@ class _ServiceGrid extends StatelessWidget {
                         Text(
                           label,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelSmall,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelSmall?.copyWith(letterSpacing: 0),
                         ),
                       ],
                     ),

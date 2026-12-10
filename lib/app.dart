@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/app_store.dart';
+import 'features/growth/growth_screen.dart';
+import 'features/growth/measurement_form_screen.dart';
+import 'features/immunization/immunization_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/profile/child_detail_screen.dart';
@@ -41,6 +44,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'ubah',
             builder: (_, s) => ChildFormScreen(id: s.pathParameters['id']),
+          ),
+          GoRoute(
+            path: 'grafik',
+            builder: (_, s) => GrowthScreen(id: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'ukur',
+            builder: (_, s) => MeasurementFormScreen(
+              childId: s.pathParameters['id']!,
+              measurementId: s.uri.queryParameters['m'],
+            ),
+          ),
+          GoRoute(
+            path: 'imunisasi',
+            builder: (_, s) => ImmunizationScreen(id: s.pathParameters['id']!),
           ),
         ],
       ),

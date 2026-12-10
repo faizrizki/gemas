@@ -42,7 +42,7 @@ final oneChild = <String, Object>{
       measurements: [
         Measurement(
           id: 'm1',
-          date: DateTime.now(),
+          date: DateUtils.dateOnly(DateTime.now()),
           heightCm: 61,
           weightKg: 6.4,
           source: 'profil',

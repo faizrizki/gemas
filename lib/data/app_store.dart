@@ -127,9 +127,7 @@ class AppStore extends Notifier<AppState> {
     final child = state.childById(childId);
     if (child == null) return Future.value();
     return saveChild(
-      child.copyWith(
-        vaccinations: {...child.vaccinations}..remove(vaccineId),
-      ),
+      child.copyWith(vaccinations: {...child.vaccinations}..remove(vaccineId)),
     );
   }
 
