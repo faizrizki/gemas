@@ -160,6 +160,37 @@ void main() {
     expect(saved(), before + 1);
   });
 
+  testWidgets('profil anak: tinggi yang tidak wajar minta diperiksa', (
+    tester,
+  ) async {
+    smallPhone(tester);
+    final prefs = await pumpApp(tester, oneChild);
+    await go(tester, '/anak/c1/ubah');
+    final height = find.byKey(const ValueKey('Tinggi / Panjang Badan (cm)'));
+    await tester.ensureVisible(height);
+    await tester.enterText(height, '100');
+    num saved() =>
+        ((savedChild(prefs.getString('children')!)['measurements'] as List)
+                    .first
+                as Map)['heightCm']
+            as num;
+    final before = saved();
+
+    await tester.ensureVisible(find.text('Simpan'));
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Periksa tinggi badan'), findsOneWidget);
+    await tester.tap(find.text('Periksa lagi'));
+    await tester.pumpAndSettle();
+    expect(saved(), before);
+
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sudah benar'));
+    await tester.pumpAndSettle();
+    expect(saved(), 100);
+  });
+
   testWidgets('konfirmasi imunisasi satu, banyak, dan batalkan', (
     tester,
   ) async {

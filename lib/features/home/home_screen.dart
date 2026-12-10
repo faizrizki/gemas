@@ -45,41 +45,43 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          _Header(children: children),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (next != null) ...[
-                  _ImmunizationBanner(
-                    child: next.$1,
-                    item: next.$2,
-                    overdue: overdue,
+      body: StatusBarStrip(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            _Header(children: children),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (next != null) ...[
+                    _ImmunizationBanner(
+                      child: next.$1,
+                      item: next.$2,
+                      overdue: overdue,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  const SectionTitle('Layanan Kami'),
+                  const SizedBox(height: 8),
+                  _ServiceGrid(childId: children.firstOrNull?.id),
+                  const _TrialNotice(),
+                  const SizedBox(height: 8),
+                  SectionTitle(
+                    'Rekomendasi Artikel',
+                    action: 'Selengkapnya',
+                    onAction: () => context.go('/edukasi'),
                   ),
-                  const SizedBox(height: 16),
                 ],
-                const SectionTitle('Layanan Kami'),
-                const SizedBox(height: 8),
-                _ServiceGrid(childId: children.firstOrNull?.id),
-                const _TrialNotice(),
-                const SizedBox(height: 8),
-                SectionTitle(
-                  'Rekomendasi Artikel',
-                  action: 'Selengkapnya',
-                  onAction: () => context.go('/edukasi'),
-                ),
-              ],
+              ),
             ),
-          ),
-          const ArticleCarousel(
-            articles: articleList,
-            padding: EdgeInsets.fromLTRB(24, 4, 16, 16),
-          ),
-        ],
+            const ArticleCarousel(
+              articles: articleList,
+              padding: EdgeInsets.fromLTRB(24, 4, 16, 16),
+            ),
+          ],
+        ),
       ),
     );
   }
