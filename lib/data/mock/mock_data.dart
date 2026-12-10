@@ -264,6 +264,6 @@ const faqList = <(String, String)>[
   ),
   (
     'Siapa yang bisa melihat data anak saya?',
-    'Pada versi ini data anak hanya disimpan di HP Anda dan tidak dikirim ke server. Menghapus aplikasi ikut menghapus datanya. Pencarian suara memakai layanan pengenal suara di HP Anda, yang bisa memproses rekaman secara online.',
+    'Pada versi ini data anak hanya disimpan di HP Anda dan tidak dikirim ke server. Menghapus aplikasi ikut menghapus datanya, jadi buat cadangan lewat Pengaturan. Pencarian suara memakai layanan pengenal suara di HP Anda, yang bisa memproses rekaman secara online.',
   ),
 ];

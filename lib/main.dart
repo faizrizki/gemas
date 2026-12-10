@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'data/app_store.dart';
+import 'data/backup_files.dart';
 import 'data/reminder_scheduler.dart';
 import 'data/voice.dart';
 
@@ -40,6 +41,7 @@ Future<void> main() async {
         prefsProvider.overrideWithValue(prefs),
         reminderSchedulerProvider.overrideWithValue(scheduler),
         voiceProvider.overrideWithValue(DeviceVoice()),
+        backupFilesProvider.overrideWithValue(DeviceBackupFiles()),
       ],
       child: const GemasApp(),
     ),

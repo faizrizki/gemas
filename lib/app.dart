@@ -18,6 +18,7 @@ import 'features/profile/child_detail_screen.dart';
 import 'features/profile/child_form_screen.dart';
 import 'features/services/places.dart';
 import 'features/services/services_screen.dart';
+import 'features/settings/privacy_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/coming_soon.dart';
 import 'features/shell/main_shell.dart';
@@ -100,6 +101,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SettingsScreen(),
         routes: [
           GoRoute(path: 'faq', builder: (_, _) => const FaqScreen()),
+          GoRoute(path: 'privasi', builder: (_, _) => const PrivacyScreen()),
           GoRoute(path: 'tentang', builder: (_, _) => const AboutScreen()),
         ],
       ),

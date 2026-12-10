@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'logic/backup.dart';
 import 'models/child.dart';
 
 /// Diisi di `main` (dan di tes) lewat override.
@@ -169,6 +170,20 @@ class AppStore extends Notifier<AppState> {
     if (!next.remove(id)) next.add(id);
     state = state.copyWith(bookmarks: next);
     await _prefs.setStringList(_bookmarks, next.toList());
+  }
+
+  /// Gabungkan isi cadangan: anak dengan id sama diganti, lainnya tetap.
+  Future<void> restore(Backup backup) async {
+    final byId = {
+      for (final c in state.children) c.id: c,
+      for (final c in backup.children) c.id: c,
+    };
+    final marks = {...state.bookmarks, ...backup.bookmarks};
+    state = state.copyWith(bookmarks: marks);
+    await _prefs.setStringList(_bookmarks, marks.toList());
+    await _saveChildren(byId.values.toList());
+    // Dipulihkan sebelum selesai onboarding pun langsung dianggap selesai.
+    await finishOnboarding();
   }
 
   Future<void> clearAll() async {

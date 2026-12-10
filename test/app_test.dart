@@ -151,6 +151,8 @@ void main() {
     expect(prefs.getBool('darkMode'), isTrue);
     expect(prefs.getBool('largeFont'), isTrue);
 
+    await tester.scrollUntilVisible(find.text('Hapus Semua Data'), 150);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hapus Semua Data'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hapus'));

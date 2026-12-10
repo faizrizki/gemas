@@ -19,6 +19,10 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 - Cari (teks dan suara), artikel, resep, pembaca suara, simpanan
 - Layanan, posyandu, dokter
 
+## Selesai (persiapan uji coba)
+- Logo vektor, cadangan dan pulihkan data, kebijakan privasi
+- Panduan orang tua: `docs/UJI_COBA.md`
+
 ## Berikutnya
 1. **AR dan ChatBot**
 2. **Akun (ditunda):** Supabase (daftar, masuk, sinkronisasi, RLS); akun wajib
@@ -32,3 +36,5 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 - [ ] Ganti data contoh (artikel, dokter, posyandu) dengan data asli berizin
 - [ ] Pastikan syarat pemakaian data WHO Child Growth Standards
 - [ ] Izin tim desain OryzaSativa untuk memakai desain, logo, dan ilustrasi
+- [ ] Isi kontak resmi dan nama penanggung jawab di kebijakan privasi
+- [ ] Hapus penanda "versi uji coba" setelah isi ditinjau

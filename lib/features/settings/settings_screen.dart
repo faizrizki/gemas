@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/app_store.dart';
 import '../../data/mock/mock_data.dart';
+import 'backup_tiles.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -66,6 +67,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(16),
+            child: Text('Data', style: heading),
+          ),
+          const BackupTiles(),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Text('Lainnya', style: heading),
           ),
           ListTile(
@@ -79,6 +85,12 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('Soal Sering Ditanya'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/pengaturan/faq'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Kebijakan Privasi'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/pengaturan/privasi'),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
@@ -159,6 +171,10 @@ class AboutScreen extends StatelessWidget {
           const Text(
             'Privasi: pada versi ini data anak hanya disimpan di HP Anda dan '
             'tidak dikirim ke server.',
+          ),
+          TextButton(
+            onPressed: () => context.push('/pengaturan/privasi'),
+            child: const Text('Baca Kebijakan Privasi'),
           ),
           const SizedBox(height: 24),
           OutlinedButton(

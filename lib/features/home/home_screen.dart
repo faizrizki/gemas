@@ -55,6 +55,8 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const _TrialNotice(),
+                  const SizedBox(height: 16),
                   if (next != null) ...[
                     _ImmunizationBanner(
                       child: next.$1,
@@ -404,4 +406,29 @@ class _ServiceGrid extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Selama uji coba, selalu tampil agar tidak dijadikan dasar keputusan medis.
+class _TrialNotice extends StatelessWidget {
+  const _TrialNotice();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: Padding(
+      padding: EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.science_outlined, size: 20),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Versi uji coba. Jadwal imunisasi dan isi artikel belum ditinjau '
+              'tenaga kesehatan.',
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

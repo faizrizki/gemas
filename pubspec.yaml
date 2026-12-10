@@ -45,6 +45,7 @@ dependencies:
   speech_to_text: ^7.4.0
   flutter_local_notifications: ^20.1.0
   timezone: ^0.10.1
+  flutter_file_dialog: ^3.0.3
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +63,7 @@ flutter:
 
   assets:
     - assets/images/
+    - docs/KEBIJAKAN_PRIVASI.md
     - assets/fonts/OFL-Poppins.txt
     - assets/fonts/OFL-Atkinson.txt
 
