@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -69,7 +70,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
 
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: onBlue ? AppColors.primary : null,
       body: Stack(
         children: [
@@ -190,6 +191,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ],
       ),
+    );
+    // Selalu dibungkus: struktur yang berubah akan mengulang PageView dari awal.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: onBlue
+          ? onBlueOverlay
+          : plainOverlay(Theme.of(context).brightness == Brightness.dark),
+      child: page,
     );
   }
 }

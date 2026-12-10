@@ -13,10 +13,17 @@ import '../../data/models/content.dart';
 
 /// Status bar transparan dengan ikon putih, agar menyatu dengan header biru.
 /// SystemUiOverlayStyle.light tidak dipakai karena menghitamkan bilah navigasi.
-const _onBlueOverlay = SystemUiOverlayStyle(
+const onBlueOverlay = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
   statusBarIconBrightness: Brightness.light,
   statusBarBrightness: Brightness.dark,
+);
+
+/// Status bar untuk layar tanpa header biru: ikon mengikuti tema.
+SystemUiOverlayStyle plainOverlay(bool dark) => SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+  statusBarBrightness: dark ? Brightness.dark : Brightness.light,
 );
 
 /// Warna status yang tetap terbaca di mode terang dan gelap.
@@ -189,6 +196,35 @@ class AppIcon extends StatelessWidget {
 }
 
 /// Latar biru berlingkaran di kepala Beranda, Layanan, Belanja, dan Imunisasi.
+Color headerBlue(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFF223A75)
+    : AppColors.primary;
+
+/// Menahan pita biru di balik status bar, agar ikon putihnya tetap terbaca
+/// saat header ikut tergulir.
+class StatusBarStrip extends StatelessWidget {
+  const StatusBarStrip({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      child,
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        height: MediaQuery.paddingOf(context).top,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: onBlueOverlay,
+          child: ColoredBox(color: headerBlue(context)),
+        ),
+      ),
+    ],
+  );
+}
+
 class BlueHeader extends StatelessWidget {
   const BlueHeader({super.key, required this.child, this.radius = 0});
   final Widget child;
@@ -196,7 +232,6 @@ class BlueHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     Widget circle(double size) => Container(
       width: size,
       height: size,
@@ -206,11 +241,11 @@ class BlueHeader extends StatelessWidget {
       ),
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: _onBlueOverlay,
+      value: onBlueOverlay,
       child: ClipRRect(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(radius)),
         child: ColoredBox(
-          color: dark ? const Color(0xFF223A75) : AppColors.primary,
+          color: headerBlue(context),
           child: Stack(
             children: [
               Positioned(left: 49, top: 56, child: circle(100)),
@@ -452,7 +487,7 @@ AppBar blueAppBar(String title, {List<Widget>? actions}) => AppBar(
   backgroundColor: AppColors.primary,
   foregroundColor: Colors.white,
   scrolledUnderElevation: 0,
-  systemOverlayStyle: _onBlueOverlay,
+  systemOverlayStyle: onBlueOverlay,
   title: Text(title, style: const TextStyle(color: Colors.white)),
   actions: actions,
 );

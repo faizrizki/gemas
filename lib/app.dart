@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'data/app_store.dart';
 import 'data/demo.dart';
 import 'data/reminder_scheduler.dart';
 import 'features/growth/growth_screen.dart';
+import 'features/shared/widgets.dart';
 import 'features/growth/measurement_form_screen.dart';
 import 'features/immunization/immunization_screen.dart';
 import 'features/notifications/notifications_screen.dart';
@@ -189,6 +191,12 @@ class _GemasAppState extends ConsumerState<GemasApp> {
             child: app,
           );
         }
+        // Ikon status bar bawaan mengikuti tema; layar berheader biru
+        // menggantinya sendiri.
+        app = AnnotatedRegion<SystemUiOverlayStyle>(
+          value: plainOverlay(dark),
+          child: app,
+        );
         return demo ? DemoFrame(child: app) : app;
       },
     );
