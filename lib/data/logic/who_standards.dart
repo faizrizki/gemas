@@ -176,6 +176,18 @@ class WhoStandards {
     return NutritionStatus.obesitas;
   }
 
+  /// Rentang tinggi yang umum (±2 SD) bila tinggi pada [m] begitu jauh dari
+  /// usianya sehingga lebih mungkin salah ketik, selain itu null. Batas ±6 SD
+  /// adalah batas WHO untuk menandai data TB/U yang tidak masuk akal.
+  static ({double low, double high})? unusualHeight(Child c, Measurement m) {
+    final days = ageInDays(c.birthDate, m.date);
+    final z = heightZ(c.gender, days, standardHeight(days, m));
+    if (z == null || z.abs() <= 6) return null;
+    double at(double z) =>
+        valueForAge(c.gender, weight: false, days: days, z: z);
+    return (low: at(-2), high: at(2));
+  }
+
   static HeightStatus? statusOfHeight(Child c, Measurement m) {
     final days = ageInDays(c.birthDate, m.date);
     final z = heightZ(c.gender, days, standardHeight(days, m));

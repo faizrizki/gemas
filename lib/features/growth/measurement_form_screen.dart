@@ -7,6 +7,7 @@ import '../../core/measure_input.dart';
 import '../../data/app_store.dart';
 import '../../data/logic/who_standards.dart';
 import '../../data/models/child.dart';
+import '../shared/widgets.dart';
 
 /// Input manual satu pengukuran. [measurementId] null berarti data baru.
 class MeasurementFormScreen extends ConsumerStatefulWidget {
@@ -88,22 +89,22 @@ class _MeasurementFormScreenState extends ConsumerState<MeasurementFormScreen> {
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
     _saving = true;
+    final measurement = Measurement(
+      id: _existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      date: _date,
+      weightKg: parseNumber(_weight.text)!,
+      heightCm: parseNumber(_height.text)!,
+      headCm: parseNumber(_head.text),
+      source: _existing?.source ?? 'manual',
+      lying: _lying ?? _standardLying,
+    );
+    if (!await confirmHeight(context, _child!, measurement)) {
+      _saving = false;
+      return;
+    }
     await ref
         .read(appStoreProvider.notifier)
-        .saveMeasurement(
-          widget.childId,
-          Measurement(
-            id:
-                _existing?.id ??
-                DateTime.now().microsecondsSinceEpoch.toString(),
-            date: _date,
-            weightKg: parseNumber(_weight.text)!,
-            heightCm: parseNumber(_height.text)!,
-            headCm: parseNumber(_head.text),
-            source: _existing?.source ?? 'manual',
-            lying: _lying ?? _standardLying,
-          ),
-        );
+        .saveMeasurement(widget.childId, measurement);
     if (mounted) context.pop();
   }
 
