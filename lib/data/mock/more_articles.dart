@@ -1,0 +1,227 @@
+import '../models/content.dart';
+
+const _author = 'Tim Gemas (contoh)';
+const _date = '12 Desember 2026';
+
+/// Materi tambahan. Disusun dari anjuran umum gizi dan kesehatan anak, belum
+/// ditinjau tenaga kesehatan. Tidak memuat dosis obat atau suplemen.
+const moreArticles = <Article>[
+  Article(
+    id: 'a4',
+    title: 'ASI Eksklusif: Mengapa 6 Bulan Pertama Begitu Penting',
+    author: _author,
+    date: _date,
+    body: [
+      'ASI eksklusif berarti bayi hanya mendapat ASI sampai usia 6 bulan, tanpa makanan atau minuman lain, termasuk air putih. Pengecualiannya hanya obat atau vitamin atas anjuran tenaga kesehatan.',
+      'ASI mengandung zat gizi dan zat kekebalan yang sesuai kebutuhan bayi, sehingga membantu melindunginya dari infeksi seperti diare.',
+      'Susui bayi sesering keinginannya, siang dan malam. Menyusui sedini mungkin setelah lahir membantu bayi dan ibu memulai dengan baik.',
+      'Setelah 6 bulan, ASI tetap dilanjutkan bersama MPASI sampai anak berusia 2 tahun atau lebih.',
+      'Bila ASI terasa sedikit atau menyusui terasa sakit, jangan langsung berhenti. Konsultasikan ke bidan, dokter, atau konselor menyusui.',
+    ],
+  ),
+  Article(
+    id: 'a5',
+    title: '1.000 Hari Pertama Kehidupan: Masa Emas Mencegah Stunting',
+    author: _author,
+    date: _date,
+    body: [
+      'Seribu hari pertama kehidupan dihitung sejak anak dalam kandungan sampai berusia 2 tahun. Pada masa ini otak dan tubuh tumbuh sangat cepat.',
+      'Kekurangan gizi yang berlangsung lama pada masa ini dapat menyebabkan stunting. Dampaknya pada tinggi badan, kecerdasan, dan kesehatan di kemudian hari sulit dipulihkan sepenuhnya.',
+      'Yang bisa dilakukan: ibu hamil memeriksakan kehamilan secara rutin dan makan beragam; bayi mendapat ASI eksklusif 6 bulan; MPASI bergizi dengan protein hewani; imunisasi lengkap; pertumbuhan ditimbang dan diukur setiap bulan di posyandu; dan lingkungan yang bersih.',
+      'Mencegah selalu lebih mudah daripada memperbaiki. Semakin dini dipantau, semakin cepat masalah gizi terlihat.',
+    ],
+  ),
+  Article(
+    id: 'a6',
+    title: 'Kapan Bayi Siap Mulai MPASI?',
+    author: _author,
+    date: _date,
+    body: [
+      'MPASI dimulai pada usia 6 bulan. Sebelum itu sistem pencernaan bayi belum siap dan ASI sudah mencukupi kebutuhannya.',
+      'Tanda bayi siap: bisa duduk dengan sedikit bantuan dan kepalanya tegak, tertarik pada makanan, membuka mulut saat disuapi, dan tidak lagi otomatis mendorong makanan keluar dengan lidahnya.',
+      'Mulailah dengan beberapa sendok. Pada awalnya ASI tetap menjadi sumber utama. Kenalkan satu jenis makanan baru dalam satu waktu, lalu tunggu 2 sampai 3 hari untuk melihat reaksi anak.',
+      'Bila bayi belum 6 bulan tetapi tampak sangat lapar atau berat badannya tidak naik, bicarakan dengan tenaga kesehatan. Jangan memulai MPASI sendiri lebih awal.',
+      'Jangan memaksa. Suasana makan yang menyenangkan membuat anak mau mencoba.',
+    ],
+  ),
+  Article(
+    id: 'a7',
+    title: 'Tekstur dan Frekuensi MPASI Menurut Usia',
+    author: _author,
+    date: _date,
+    body: [
+      '6 sampai 8 bulan: mulai dari bubur halus, lalu lebih kental dan lumat. Sekitar 2 sampai 3 kali makan, ditambah 1 sampai 2 kali selingan bila anak mau.',
+      '9 sampai 11 bulan: makanan dicincang halus dan makanan yang bisa dipegang sendiri. Sekitar 3 sampai 4 kali makan, ditambah 1 sampai 2 kali selingan.',
+      '12 sampai 23 bulan: makanan keluarga yang dipotong sesuai kemampuan mengunyah. Sekitar 3 sampai 4 kali makan, ditambah 1 sampai 2 kali selingan.',
+      'Mulailah dari 2 sampai 3 sendok makan, lalu tambah bertahap sesuai nafsu makan anak. ASI tetap dilanjutkan.',
+      'Perhatikan tanda lapar dan kenyang anak. Anak yang memalingkan wajah atau menutup mulut biasanya sudah kenyang.',
+    ],
+  ),
+  Article(
+    id: 'a8',
+    title: 'Protein Hewani: Kunci Mencegah Stunting',
+    author: _author,
+    date: _date,
+    body: [
+      'Protein hewani seperti telur, ikan, ayam, daging, dan hati kaya protein, zat besi, zinc, dan vitamin B12 yang dibutuhkan untuk pertumbuhan. Anjurannya diberikan setiap hari.',
+      'Sumber yang terjangkau: telur, ikan lokal, dan hati ayam. Tidak harus mahal.',
+      'Pastikan telur, ikan, dan daging matang sempurna. Buang duri ikan dengan teliti.',
+      'Padukan dengan karbohidrat, sayur, dan sedikit lemak tambahan seperti minyak atau santan agar kalorinya cukup.',
+      'Bila anak tidak mau atau diduga alergi, jangan berhenti sendiri. Konsultasikan agar kebutuhan proteinnya tetap terpenuhi.',
+    ],
+  ),
+  Article(
+    id: 'a9',
+    title: 'Anak Susah Makan? Ini yang Bisa Dicoba',
+    author: _author,
+    date: _date,
+    body: [
+      'Anak yang pilih-pilih makanan adalah hal yang umum. Yang perlu diperhatikan adalah bila berat badannya tidak naik, anak tampak lemas, atau makannya sangat sedikit dalam waktu lama.',
+      'Yang bisa dicoba: jadwal makan teratur dengan jarak 2 sampai 3 jam, batasi susu dan camilan manis menjelang waktu makan, sajikan porsi kecil dulu, dan makan bersama di meja tanpa layar.',
+      'Kenalkan makanan baru berkali-kali. Anak sering baru mau menerima setelah beberapa kali mencoba. Variasikan warna dan tekstur, dan ajak anak ikut menyiapkan makanan.',
+      'Jangan memaksa, memarahi, atau menjadikan makanan sebagai hadiah atau hukuman.',
+      'Bila berat badan tidak naik atau turun pada penimbangan berikutnya, periksakan ke posyandu, puskesmas, atau dokter.',
+    ],
+  ),
+  Article(
+    id: 'a10',
+    title: 'Zat Besi dan Anemia pada Anak',
+    author: _author,
+    date: _date,
+    body: [
+      'Zat besi dibutuhkan untuk pembentukan darah dan perkembangan otak. Kekurangannya dapat menyebabkan anemia: anak tampak pucat, lemas, mudah lelah, dan kurang nafsu makan.',
+      'Sumber zat besi: hati ayam atau sapi, daging, ikan, telur, sayuran hijau, dan kacang-kacangan. Zat besi dari sumber hewani lebih mudah diserap.',
+      'Vitamin C dari buah seperti jeruk dan jambu membantu penyerapan. Teh dan kopi menghambatnya, jadi tidak diberikan pada anak kecil.',
+      'Suplemen zat besi hanya diberikan atas anjuran tenaga kesehatan, karena takarannya bergantung pada kondisi anak.',
+      'Bila anak tampak pucat dan lemas, periksakan ke fasilitas kesehatan.',
+    ],
+  ),
+  Article(
+    id: 'a11',
+    title: 'Diare pada Anak: Cara Merawat dan Tanda Bahaya',
+    author: _author,
+    date: _date,
+    body: [
+      'Diare berarti buang air besar cair lebih sering dari biasanya. Bahaya utamanya adalah kekurangan cairan (dehidrasi).',
+      'Perawatan di rumah: terus berikan ASI dan makanan, berikan cairan lebih banyak, dan gunakan oralit sesuai petunjuk di kemasan. Zinc diberikan sesuai anjuran tenaga kesehatan.',
+      'Jangan memberi obat penghenti diare atau antibiotik tanpa anjuran dokter.',
+      'Segera ke fasilitas kesehatan bila: tinja berdarah, muntah terus-menerus, anak tidak mau minum, sangat lemas atau mengantuk, mata cekung, jarang buang air kecil, demam tinggi, atau anak masih bayi kecil.',
+      'Pencegahan: cuci tangan pakai sabun, air minum dimasak sampai mendidih, dan makanan disimpan serta diolah dengan bersih.',
+    ],
+  ),
+  Article(
+    id: 'a12',
+    title: 'Demam pada Anak: Kapan Cukup di Rumah, Kapan ke Dokter',
+    author: _author,
+    date: _date,
+    body: [
+      'Demam sering menjadi tanda tubuh sedang melawan infeksi. Ukur suhu dengan termometer, jangan hanya mengandalkan rabaan.',
+      'Di rumah: pakaikan baju tipis, jaga ruangan tetap nyaman, beri cairan atau ASI lebih sering, dan biarkan anak beristirahat. Kompres dengan air suam bila anak tampak tidak nyaman.',
+      'Obat penurun panas hanya diberikan sesuai anjuran dokter atau apoteker dan petunjuk di kemasan menurut berat badan anak. Gemas tidak memberikan takaran obat.',
+      'Segera ke dokter atau IGD bila: bayi di bawah 3 bulan demam, anak kejang, sulit bernapas, tidak mau minum atau menyusu, sangat lemas atau sulit dibangunkan, muncul bintik merah keunguan yang tidak hilang saat ditekan, leher kaku, atau muntah terus-menerus.',
+      'Periksakan juga bila demam berlangsung lebih dari 3 hari, atau lebih cepat bila anak masih bayi.',
+    ],
+  ),
+  Article(
+    id: 'a13',
+    title:
+        'Cuci Tangan, Air Bersih, dan Jamban: Pencegah Stunting yang Sering Terlupa',
+    author: _author,
+    date: _date,
+    body: [
+      'Infeksi yang berulang, terutama diare, mengganggu penyerapan gizi dan dapat memperlambat pertumbuhan. Karena itu kebersihan ikut mencegah stunting.',
+      'Cuci tangan pakai sabun dan air mengalir: sebelum menyiapkan makanan dan menyuapi anak, sesudah buang air besar atau mencebok anak, sesudah memegang hewan, dan sepulang dari luar rumah.',
+      'Air minum dimasak sampai mendidih dan disimpan dalam wadah tertutup. Cuci bersih botol, dot, dan peralatan makan anak.',
+      'Gunakan jamban sehat dan buang popok bekas pada tempatnya. Jaga anak agar tidak bermain di tempat yang terkena kotoran hewan.',
+    ],
+  ),
+  Article(
+    id: 'a14',
+    title: 'Gizi Ibu Hamil dan Tablet Tambah Darah',
+    author: _author,
+    date: _date,
+    body: [
+      'Gizi ibu menentukan pertumbuhan janin. Makanlah beragam: nasi atau sumber karbohidrat lain, protein hewani dan nabati, sayur, dan buah. Bila mual, makan dalam porsi kecil tetapi lebih sering.',
+      'Tablet tambah darah dianjurkan selama kehamilan dan diminum rutin sesuai anjuran bidan atau dokter. Programnya mengacu pada minimal 90 tablet selama kehamilan.',
+      'Periksakan kehamilan secara teratur sesuai jadwal dari bidan atau dokter. Lingkar lengan atas yang kurang dari 23,5 cm dapat menandakan ibu kekurangan energi kronis dan perlu penanganan.',
+      'Hindari rokok, asap rokok, dan alkohol. Gunakan garam beryodium.',
+      'Segera periksa bila ada perdarahan, wajah atau tangan bengkak disertai sakit kepala hebat, ketuban pecah sebelum waktunya, atau gerakan janin jauh berkurang.',
+    ],
+  ),
+  Article(
+    id: 'a15',
+    title: 'Membaca Grafik Pertumbuhan Anak',
+    author: _author,
+    date: _date,
+    body: [
+      'Garis tengah pada grafik WHO adalah median anak sehat. Jalur di antara -2 dan +2 SD umumnya dianggap normal.',
+      'Yang lebih penting daripada satu titik adalah arah pertumbuhannya dari bulan ke bulan. Garis yang mendatar atau turun perlu diperhatikan.',
+      'Ada tiga indikator: berat menurut usia, tinggi atau panjang menurut usia (di bawah -2 SD disebut pendek atau stunting), dan berat menurut tinggi (menunjukkan gizi kurang atau lebih).',
+      'Anak di bawah 2 tahun diukur telentang, sedangkan anak 2 tahun ke atas diukur berdiri.',
+      'Hasil di aplikasi hanyalah skrining awal, bukan diagnosis. Bila ada status yang berisiko, konsultasikan ke posyandu, puskesmas, atau dokter.',
+    ],
+  ),
+  Article(
+    id: 'a16',
+    title: 'Makanan dan Minuman yang Perlu Dihindari pada Bayi',
+    author: _author,
+    date: _date,
+    body: [
+      'Madu tidak boleh diberikan pada bayi di bawah 1 tahun karena berisiko menyebabkan botulisme.',
+      'Susu sapi tidak dijadikan minuman pengganti ASI atau susu formula sebelum usia 1 tahun. Susu dalam jumlah kecil sebagai bahan masakan umumnya tidak masalah.',
+      'Jangan menambahkan gula dan garam pada MPASI bayi di bawah 1 tahun. Hindari juga penyedap, kecap asin, dan minuman manis kemasan.',
+      'Makanan keras atau bulat dapat membuat anak tersedak: kacang utuh, anggur utuh, permen keras, dan potongan sosis bulat. Potong kecil atau haluskan, dan awasi anak saat makan.',
+      'Telur, ikan, dan daging harus matang sempurna. Telur, kacang, dan ikan boleh dikenalkan sejak 6 bulan, satu per satu. Bila anak punya eksim berat atau keluarga punya riwayat alergi, konsultasikan dulu.',
+    ],
+  ),
+  Article(
+    id: 'a17',
+    title: 'Stimulasi Tumbuh Kembang: Gizi Saja Belum Cukup',
+    author: _author,
+    date: _date,
+    body: [
+      'Selain gizi, anak membutuhkan stimulasi: diajak bicara, dinyanyikan, dibacakan buku, dan bermain bersama.',
+      'Tatap mata dan tanggapi suara serta gerakan anak. Interaksi sederhana ini membantu perkembangan bahasa dan emosinya.',
+      'Anak di bawah 2 tahun sebaiknya tidak diberi layar. Untuk anak yang lebih besar, batasi waktunya dan dampingi.',
+      'Pastikan anak tidur cukup dan mendapat kasih sayang yang konsisten.',
+      'Periksakan perkembangan secara rutin di posyandu atau puskesmas. Bila anak tampak tertinggal dalam bicara, bergerak, atau berinteraksi, konsultasikan lebih awal.',
+    ],
+  ),
+  Article(
+    id: 'a18',
+    title: 'Imunisasi Dasar: Mengapa Tidak Boleh Terlewat',
+    author: _author,
+    date: _date,
+    body: [
+      'Imunisasi melindungi anak dari penyakit berbahaya seperti hepatitis B, polio, difteri, pertusis, tetanus, dan campak.',
+      'Ikuti jadwal dari Buku KIA, posyandu, atau dokter. Jadwal di aplikasi ini hanya pengingat awal dan belum diverifikasi.',
+      'Imunisasi program nasional tersedia di posyandu dan puskesmas. Bawa selalu Buku KIA.',
+      'Efek ringan yang umum: demam ringan, serta nyeri atau bengkak di tempat suntikan, biasanya hilang sendiri. Bila muncul sesak, wajah bengkak, atau kejang, segera ke fasilitas kesehatan.',
+      'Bila jadwal terlewat, segera lengkapi sesuai saran petugas. Umumnya tidak perlu mengulang dari awal.',
+    ],
+  ),
+  Article(
+    id: 'a19',
+    title: 'Apa yang Didapat di Posyandu?',
+    author: _author,
+    date: _date,
+    body: [
+      'Di posyandu anak ditimbang, diukur panjang atau tinggi badannya, dan hasilnya dicatat di Buku KIA.',
+      'Layanan lain meliputi imunisasi, pemberian vitamin A pada waktunya, penyuluhan gizi, konsultasi, dan makanan tambahan bagi anak yang membutuhkan. Posyandu juga membantu pemeriksaan ibu hamil.',
+      'Datanglah setiap bulan walaupun anak tampak sehat. Tren pertumbuhan dari bulan ke bulan justru yang paling berguna.',
+      'Bila petugas menyarankan pemeriksaan lanjutan di puskesmas atau rumah sakit, ikuti anjurannya.',
+    ],
+  ),
+  Article(
+    id: 'a20',
+    title: 'Mengenali Tanda Bahaya pada Bayi dan Balita',
+    author: _author,
+    date: _date,
+    body: [
+      'Segera bawa anak ke IGD atau fasilitas kesehatan terdekat, atau hubungi layanan darurat 112, bila anak:',
+      '• kejang;\n• sulit atau sesak napas, napas sangat cepat, dada tertarik ke dalam, atau bibir dan wajah kebiruan;\n• tidak sadar atau sangat sulit dibangunkan;\n• tidak bisa minum atau menyusu;\n• muntah terus-menerus;\n• buang air besar berdarah atau muntah darah;\n• muncul bintik merah keunguan yang tidak hilang saat ditekan;\n• demam pada bayi di bawah 3 bulan;\n• tampak dehidrasi: sangat lemas, mata cekung, jarang buang air kecil.',
+      'Dalam perjalanan, tenangkan anak dan bawa Buku KIA. Jangan menunda membawa anak berobat untuk menunggu apakah keadaannya membaik sendiri.',
+      'Daftar ini tidak lengkap. Bila Anda merasa ada yang tidak beres pada anak, percayalah pada naluri Anda dan periksakan.',
+    ],
+  ),
+];

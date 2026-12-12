@@ -28,7 +28,7 @@ class FakeVoice extends Voice {
     required ValueChanged<String> onText,
     required VoidCallback onDone,
   }) async {
-    onText('labu');
+    onText('sup labu');
     onDone();
     return true;
   }

@@ -1,4 +1,6 @@
 import '../models/content.dart';
+import 'more_articles.dart';
+import 'more_recipes.dart';
 
 /// Data contoh untuk pengembangan. Jadwal dan profil tempat/dokter bersifat
 /// rekaan; foto di [_img] diambil dari desain Figma dan memuat orang serta merek
@@ -93,7 +95,7 @@ const doctorList = <Doctor>[
 ];
 
 /// Tulisan contoh buatan sendiri; belum ditinjau tenaga kesehatan.
-const articleList = <Article>[
+final articleList = <Article>[
   Article(
     id: 'a1',
     image: '$_img/artikel_suplemen.jpg',
@@ -128,6 +130,7 @@ const articleList = <Article>[
       'Pencegahan dimulai sejak kehamilan: pemeriksaan rutin, asupan gizi seimbang, ASI eksklusif 6 bulan, dan MPASI bergizi sesudahnya.',
     ],
   ),
+  ...moreArticles,
 ];
 
 const videoList = <VideoItem>[
@@ -160,7 +163,7 @@ const videoList = <VideoItem>[
   ),
 ];
 
-const recipeList = <Recipe>[
+final recipeList = <Recipe>[
   Recipe(
     id: 'r1',
     image: '$_img/resep_bubur_bayam.jpg',
@@ -232,6 +235,7 @@ const recipeList = <Recipe>[
       'Haluskan dengan sedikit air matang.',
     ],
   ),
+  ...moreRecipes,
 ];
 
 /// Katalog simulasi mengikuti desain; harga dan jumlah terjual hanya contoh.
