@@ -76,9 +76,9 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const ArticleCarousel(
-              articles: articleList,
-              padding: EdgeInsets.fromLTRB(24, 4, 16, 16),
+            ArticleCarousel(
+              articles: articleList.take(5).toList(),
+              padding: const EdgeInsets.fromLTRB(24, 4, 16, 16),
             ),
           ],
         ),
@@ -374,6 +374,8 @@ class _ServiceGrid extends ConsumerWidget {
       context.push(childId == null ? '/anak/baru' : '/anak/$childId/grafik');
     } else if (label == 'Posyandu Terdekat') {
       context.push('/posyandu');
+    } else if (label == 'ChatBot') {
+      context.push('/chatbot');
     } else if (label == 'Dokter') {
       context.go('/layanan');
     } else if (route == null) {

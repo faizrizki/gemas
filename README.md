@@ -36,13 +36,14 @@ Panduan mencoba aplikasi untuk orang tua: [docs/UJI_COBA.md](docs/UJI_COBA.md).
 - **Profil anak**, bisa lebih dari satu.
 - **Pantau pertumbuhan:** catat berat, tinggi, dan lingkar kepala; status gizi dan grafik memakai WHO Child Growth Standards (0–5 tahun) dengan kategori Permenkes No. 2 Tahun 2020. Aplikasi meminta konfirmasi bila tinggi yang diisi tidak wajar untuk usia anak.
 - **Imunisasi:** jadwal menurut usia, tandai yang sudah diberikan, dan pengingat notifikasi.
-- **Edukasi:** artikel, resep MPASI, pencarian teks atau suara, dibacakan, dan disimpan.
+- **Edukasi:** 20 artikel, 11 resep MPASI, pencarian teks atau suara, dibacakan, dan disimpan.
+- **ChatBot (offline):** tanya jawab seputar MPASI, ASI, imunisasi, dan lainnya dari materi di aplikasi, tanpa internet. Bukan diagnosis dan tidak memberi dosis obat.
 - **Layanan:** posyandu dan dokter (data contoh).
 - **Belanja:** katalog, keranjang, checkout, dan riwayat pesanan (simulasi).
 - **Aksesibilitas:** mode gelap dan huruf lebih besar.
 - **Cadangkan dan pulihkan data** lewat file.
 
-Belum tersedia: pengukuran AR, ChatBot, akun dan sinkronisasi, peta, video asli, dan tombol bagikan. Rencananya ada di [docs/ROADMAP.md](docs/ROADMAP.md).
+Belum tersedia: pengukuran AR, ChatBot online, akun dan sinkronisasi, peta, video asli, dan tombol bagikan. Rencananya ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Privasi
 

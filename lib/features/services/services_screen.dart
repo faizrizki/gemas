@@ -6,7 +6,6 @@ import '../../core/theme/app_colors.dart';
 import '../../data/app_store.dart';
 import '../../data/mock/mock_data.dart';
 import '../shared/widgets.dart';
-import '../shell/coming_soon.dart';
 import 'places.dart';
 
 /// Tab Layanan: jadwal imunisasi, posyandu terdekat, dan rekomendasi dokter.
@@ -167,7 +166,7 @@ class _ChatButton extends StatelessWidget {
     button: true,
     label: 'ChatBot',
     child: GestureDetector(
-      onTap: () => showComingSoon(context, 'ChatBot'),
+      onTap: () => context.push('/chatbot'),
       child: const Column(
         mainAxisSize: MainAxisSize.min,
         children: [

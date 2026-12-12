@@ -218,10 +218,20 @@ class _EducationScreenState extends ConsumerState<EducationScreen> {
               ),
             if (show(EducationTab.artikel) && articles.isNotEmpty) ...[
               const SizedBox(height: 12),
-              ArticleCarousel(
-                articles: articles,
-                padding: const EdgeInsets.only(left: 24, right: 16),
-              ),
+              if (tab == EducationTab.artikel)
+                Padding(
+                  padding: const EdgeInsets.only(left: 24, right: 12),
+                  child: Column(
+                    children: [for (final a in articles) _ArticleRow(a: a)],
+                  ),
+                )
+              else
+                ArticleCarousel(
+                  articles: query.isEmpty && !_savedOnly
+                      ? articles.take(6).toList()
+                      : articles,
+                  padding: const EdgeInsets.only(left: 24, right: 16),
+                ),
             ],
             if (show(EducationTab.resep) && recipes.isNotEmpty)
               ...section(
@@ -366,6 +376,69 @@ class _RecipeRow extends StatelessWidget {
                         ),
                       ),
                       BookmarkButton(id: recipe.id),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ArticleRow extends StatelessWidget {
+  const _ArticleRow({required this.a});
+  final Article a;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    return InkWell(
+      onTap: () => context.push('/artikel/${a.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            switch (a.image) {
+              final image? => ContentImage(
+                image,
+                width: 85,
+                height: 85,
+                radius: 8,
+              ),
+              null => const SizedBox.square(
+                dimension: 85,
+                child: Icon(Icons.article_outlined, size: 32),
+              ),
+            },
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    a.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    a.body.first,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: small,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(child: Text(a.date, style: small)),
+                      BookmarkButton(id: a.id),
                     ],
                   ),
                 ],

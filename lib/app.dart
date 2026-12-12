@@ -10,6 +10,7 @@ import 'core/theme/app_theme.dart';
 import 'data/app_store.dart';
 import 'data/demo.dart';
 import 'data/reminder_scheduler.dart';
+import 'features/chat/chat_screen.dart';
 import 'features/growth/growth_screen.dart';
 import 'features/shared/widgets.dart';
 import 'features/growth/measurement_form_screen.dart';
@@ -62,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/resep/:id',
         builder: (_, s) => RecipeScreen(id: s.pathParameters['id']!),
       ),
+      GoRoute(path: '/chatbot', builder: (_, _) => const ChatScreen()),
       GoRoute(
         path: '/posyandu',
         builder: (_, _) => const PosyanduListScreen(),

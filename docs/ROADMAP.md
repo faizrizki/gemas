@@ -26,8 +26,11 @@ Acuan: `PRD_Gemas.pdf` dan `Gemas_Desain_UI.pdf`.
 ## Selesai (Belanja, simulasi)
 - Katalog, detail, keranjang, checkout, riwayat pesanan (simulasi; produk dan foto mengikuti desain)
 
+## Selesai (ChatBot offline)
+- Asisten tanya jawab tanpa internet dari materi di aplikasi: 20 artikel, 11 resep, dan sekitar 40 topik jawaban; tanda bahaya diberi anjuran segera berobat; tidak memberi dosis obat
+
 ## Berikutnya
-1. **AR dan ChatBot**
+1. **Pengukuran AR** (ChatBot online sebagai tambahan, dengan cadangan offline, bila server dan peninjau kesehatan sudah ada)
 2. **Akun (ditunda):** Supabase (daftar, masuk, sinkronisasi, RLS); akun wajib
 3. **Belanja sungguhan** (mitra, pembayaran, server), video asli, peta, tombol bagikan
 
